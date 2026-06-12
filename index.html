@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LED显示屏计算器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+  background: #0f1923;
+  color: #e0e0e0;
+  min-height: 100vh;
+  padding: 20px;
+}
+.container { max-width: 900px; margin: 0 auto; }
+h1 {
+  text-align: center;
+  color: #00e676;
+  font-size: 1.8em;
+  margin-bottom: 6px;
+  letter-spacing: 2px;
+}
+.subtitle { text-align: center; color: #78909c; margin-bottom: 24px; font-size: 0.9em; }
+
+.card {
+  background: #1a2732;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid #263238;
+}
+
+.section-title {
+  color: #00bcd4;
+  font-size: 1.1em;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #263238;
+}
+
+.row { display: flex; gap: 16px; flex-wrap: wrap; }
+.col { flex: 1; min-width: 200px; }
+
+label {
+  display: block;
+  color: #90a4ae;
+  font-size: 0.85em;
+  margin-bottom: 4px;
+}
+input, select {
+  width: 100%;
+  padding: 10px 12px;
+  background: #0d1b23;
+  border: 1px solid #37474f;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1em;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus { outline: none; border-color: #00bcd4; }
+input::placeholder { color: #546e7a; }
+
+.preset-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.preset-btn {
+  padding: 6px 14px;
+  background: #1e3a4a;
+  border: 1px solid #2c5568;
+  border-radius: 20px;
+  color: #80deea;
+  cursor: pointer;
+  font-size: 0.85em;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.preset-btn:hover { background: #2c5568; }
+.preset-btn.active { background: #00bcd4; color: #000; border-color: #00bcd4; font-weight: bold; }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.result-item {
+  background: #0d1b23;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid #263238;
+}
+.result-item.highlight {
+  border-color: #00e676;
+  background: #0a1f14;
+}
+.result-value {
+  font-size: 1.6em;
+  font-weight: bold;
+  color: #00e676;
+  font-variant-numeric: tabular-nums;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+.result-label { color: #78909c; font-size: 0.8em; margin-top: 4px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+th {
+  background: #1e3a4a;
+  color: #80deea;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 500;
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #1a2732;
+}
+tr:hover td { background: #15222b; }
+
+.tips { color: #78909c; font-size: 0.82em; line-height: 1.6; }
+.tips strong { color: #ffab40; }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.btn-primary { background: #00bcd4; color: #000; font-weight: bold; }
+.btn-primary:hover { background: #00e5ff; }
+.btn-outline { background: transparent; border: 1px solid #546e7a; color: #b0bec5; }
+.btn-outline:hover { border-color: #00bcd4; color: #fff; }
+
+@media (max-width: 600px) {
+  .row { flex-direction: column; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+  h1 { font-size: 1.4em; }
+}
+
+#resolutionWarning { color: #ff5252; font-size: 0.85em; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🖥️ LED显示屏计算器</h1>
+<p class="subtitle">分辨率 · 发送卡 · 接收卡 · 功耗 · 视频格式 一键计算</p>
+
+<!-- 输入区 -->
+<div class="card">
+  <div class="section-title">📐 屏幕参数输入</div>
+  <div class="row">
+    <div class="col">
+      <label>屏幕宽度（米）</label>
+      <input type="number" id="width" value="5.12" step="0.01" min="0.01" placeholder="例：5.12">
+    </div>
+    <div class="col">
+      <label>屏幕高度（米）</label>
+      <input type="number" id="height" value="2.88" step="0.01" min="0.01" placeholder="例：2.88">
+    </div>
+    <div class="col">
+      <label>点间距 / 型号</label>
+      <select id="pitch">
+        <option value="">自定义输入 →</option>
+        <option value="0.9">P0.9 — 微间距</option>
+        <option value="1.25">P1.25</option>
+        <option value="1.5">P1.5</option>
+        <option value="1.86">P1.86</option>
+        <option value="2.0">P2.0</option>
+        <option value="2.5" selected>P2.5 — 室内常用</option>
+        <option value="3.0">P3.0</option>
+        <option value="4.0">P4.0 — 户外常用</option>
+        <option value="5.0">P5.0</option>
+        <option value="6.0">P6.0</option>
+        <option value="8.0">P8.0</option>
+        <option value="10.0">P10 — 大间距户外</option>
+      </select>
+    </div>
+    <div class="col">
+      <label>自定义点间距（mm）</label>
+      <input type="number" id="customPitch" value="2.5" step="0.01" min="0.1" placeholder="自定义mm">
+    </div>
+  </div>
+  <div class="preset-btns">
+    <span style="color:#78909c;font-size:0.8em;line-height:30px;">快速预设：</span>
+    <button class="preset-btn" onclick="setPreset(5.12,2.88,2.5)">P2.5 16:9 5m²</button>
+    <button class="preset-btn" onclick="setPreset(3.84,2.16,1.86)">P1.86 16:9</button>
+    <button class="preset-btn" onclick="setPreset(6.4,3.6,4)">P4 户外大屏</button>
+    <button class="preset-btn" onclick="setPreset(9.6,5.76,5)">P5 户外超大</button>
+    <button class="preset-btn" onclick="setPreset(1.92,1.92,1.25)">P1.25 方形小屏</button>
+  </div>
+
+  <div class="row" style="margin-top:16px">
+    <div class="col">
+      <label>模组宽度（mm）</label>
+      <input type="number" id="modW" value="320" step="1">
+    </div>
+    <div class="col">
+      <label>模组高度（mm）</label>
+      <input type="number" id="modH" value="160" step="1">
+    </div>
+    <div class="col">
+      <label>屏幕类型</label>
+      <select id="screenType">
+        <option value="indoor" selected>室内屏</option>
+        <option value="outdoor">户外屏</option>
+      </select>
+    </div>
+    <div class="col">
+      <label>发送卡型号</label>
+      <select id="senderCard">
+        <option value="mctrl660" selected>诺瓦 MCTRL660 (230万像素)</option>
+        <option value="mctrl4k">诺瓦 MCTRL4K (829万像素)</option>
+        <option value="ts852">卡莱特 TS852 (230万像素)</option>
+        <option value="s6">卡莱特 S6 (230万像素)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- 结果区 -->
+<div class="card">
+  <div class="section-title">📊 计算结果</div>
+  <div class="result-grid">
+    <div class="result-item highlight">
+      <div class="result-value" id="resDisplay">—</div>
+      <div class="result-label">屏幕分辨率</div>
+    </div>
+    <div class="result-item highlight">
+      <div class="result-value" id="totalPixels">—</div>
+      <div class="result-label">总像素数</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="aspectRatio">—</div>
+      <div class="result-label">宽高比</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="senderCount">—</div>
+      <div class="result-label">发送卡数量</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="receiverCount">—</div>
+      <div class="result-label">接收卡数量（估算）</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="moduleCount">—</div>
+      <div class="result-label">模组数量</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="videoFormat">—</div>
+      <div class="result-label">推荐视频分辨率</div>
+    </div>
+    <div class="result-item">
+      <div class="result-value" id="powerEst">—</div>
+      <div class="result-label">预估功耗</div>
+    </div>
+  </div>
+  <div id="resolutionWarning"></div>
+</div>
+
+<!-- 参考信息 -->
+<div class="card">
+  <div class="section-title">📋 详细参数</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>参数</th><th>数值</th><th>说明</th></tr>
+      <tr><td>屏幕面积</td><td id="detailArea">—</td><td>宽 × 高</td></tr>
+      <tr><td>宽度像素</td><td id="detailWpx">—</td><td>宽(mm) ÷ 点间距(mm)</td></tr>
+      <tr><td>高度像素</td><td id="detailHpx">—</td><td>高(mm) ÷ 点间距(mm)</td></tr>
+      <tr><td>横向模组数</td><td id="detailModCols">—</td><td>屏宽 ÷ 模组宽</td></tr>
+      <tr><td>纵向模组数</td><td id="detailModRows">—</td><td>屏高 ÷ 模组高</td></tr>
+      <tr><td>实际屏宽</td><td id="detailRealW">—</td><td>模组宽 × 横向模组数（实际施工尺寸）</td></tr>
+      <tr><td>实际屏高</td><td id="detailRealH">—</td><td>模组高 × 纵向模组数（实际施工尺寸）</td></tr>
+      <tr><td>平均功耗</td><td id="detailPower">—</td><td>基于屏幕类型估算</td></tr>
+      <tr><td>最大功耗</td><td id="detailMaxPower">—</td><td>全白画面峰值</td></tr>
+      <tr><td>推荐视频格式</td><td id="detailVideo">—</td><td>最接近计算分辨率的16:9标准格式</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 常用参考 -->
+<div class="card">
+  <div class="section-title">📖 常见点间距参考</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>型号</th><th>点间距</th><th>最佳视距</th><th>典型像素/m²</th><th>适用场景</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>P0.9</td><td>0.9mm</td><td>≥1m</td><td>1,234,568</td><td>指挥中心、演播室</td></tr>
+        <tr><td>P1.25</td><td>1.25mm</td><td>≥1.5m</td><td>640,000</td><td>会议室、展厅</td></tr>
+        <tr><td>P1.5</td><td>1.5mm</td><td>≥1.5m</td><td>444,444</td><td>会议室、监控中心</td></tr>
+        <tr><td>P1.86</td><td>1.86mm</td><td>≥2m</td><td>288,000</td><td>展厅、商场</td></tr>
+        <tr><td>P2.0</td><td>2.0mm</td><td>≥2m</td><td>250,000</td><td>报告厅、展厅</td></tr>
+        <tr><td>P2.5</td><td>2.5mm</td><td>≥2.5m</td><td>160,000</td><td>会议室、教室</td></tr>
+        <tr><td>P3.0</td><td>3.0mm</td><td>≥3m</td><td>111,111</td><td>室内大厅、宴会厅</td></tr>
+        <tr><td>P4.0</td><td>4.0mm</td><td>≥4m</td><td>62,500</td><td>户外广告、灯杆屏</td></tr>
+        <tr><td>P5.0</td><td>5.0mm</td><td>≥5m</td><td>40,000</td><td>户外大屏、体育场</td></tr>
+        <tr><td>P8.0</td><td>8.0mm</td><td>≥8m</td><td>15,625</td><td>户外超大屏、楼宇</td></tr>
+        <tr><td>P10</td><td>10.0mm</td><td>≥10m</td><td>10,000</td><td>户外超远距、围栏屏</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card tips">
+  <strong>💡 使用提示：</strong><br>
+  • <strong>发送卡</strong>：诺瓦MCTRL660单卡最大带载230万像素，超过需加卡｜MCTRL4K可带载829万(4K)<br>
+  • <strong>接收卡</strong>：通常一个模组配一张接收卡（如MRV416），此处按模组数估算<br>
+  • <strong>模组尺寸</strong>：P2.5/P3/P4常用320×160mm｜P1.86常用320×160mm｜P1.25常用320×160mm或256×128mm<br>
+  • <strong>视频格式</strong>：推荐用16:9标准分辨率，LED屏非标准比例时可自定义画布后裁切<br>
+  • <strong>功耗</strong>：室内屏平均约200-300W/m²｜户外屏平均约400-600W/m²｜全白峰值翻2-3倍<br>
+  • 所有数值自动保存，下次打开页面自动恢复
+</div>
+
+<div class="btn-row">
+  <button class="btn btn-outline" onclick="resetAll()">🔄 重置默认值</button>
+  <button class="btn btn-outline" onclick="window.print()">🖨️ 打印结果</button>
+</div>
+
+</div>
+
+<script>
+// ========== 计算核心 ==========
+const senderCapacities = {
+  mctrl660: 2300000,
+  mctrl4k: 8294400,
+  ts852: 2300000,
+  s6: 2300000,
+};
+
+const videoResolutions = [
+  { w: 7680, h: 4320, label: '8K (7680×4320)' },
+  { w: 4096, h: 2160, label: 'DCI 4K (4096×2160)' },
+  { w: 3840, h: 2160, label: '4K UHD (3840×2160)' },
+  { w: 2560, h: 1440, label: '2K QHD (2560×1440)' },
+  { w: 2048, h: 1080, label: 'DCI 2K (2048×1080)' },
+  { w: 1920, h: 1080, label: 'Full HD (1920×1080)' },
+  { w: 1600, h: 900, label: 'HD+ (1600×900)' },
+  { w: 1366, h: 768, label: 'HD (1366×768)' },
+  { w: 1280, h: 720, label: '720p (1280×720)' },
+  { w: 1024, h: 576, label: '576p (1024×576)' },
+  { w: 960, h: 540, label: '540p (960×540)' },
+];
+
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+function calc() {
+  const w_m = parseFloat(document.getElementById('width').value) || 0;
+  const h_m = parseFloat(document.getElementById('height').value) || 0;
+
+  let pitch;
+  const sel = document.getElementById('pitch').value;
+  if (sel) {
+    pitch = parseFloat(sel);
+  } else {
+    pitch = parseFloat(document.getElementById('customPitch').value) || 0;
+  }
+
+  const modW = parseFloat(document.getElementById('modW').value) || 320;
+  const modH = parseFloat(document.getElementById('modH').value) || 160;
+  const type = document.getElementById('screenType').value;
+  const senderKey = document.getElementById('senderCard').value;
+
+  if (!w_m || !h_m || !pitch || pitch <= 0) {
+    document.getElementById('resDisplay').textContent = '请输入参数';
+    return;
+  }
+
+  const w_mm = w_m * 1000;
+  const h_mm = h_m * 1000;
+
+  // 分辨率
+  const resW = Math.round(w_mm / pitch);
+  const resH = Math.round(h_mm / pitch);
+  const totalPx = resW * resH;
+
+  document.getElementById('resDisplay').textContent = resW.toLocaleString() + ' × ' + resH.toLocaleString();
+  document.getElementById('totalPixels').textContent = formatNum(totalPx) + ' 像素';
+
+  // 宽高比
+  const g = gcd(resW, resH);
+  const ratioW = resW / g;
+  const ratioH = resH / g;
+  document.getElementById('aspectRatio').textContent = ratioW + ':' + ratioH;
+
+  // 发送卡
+  const capacity = senderCapacities[senderKey] || 2300000;
+  const senderN = Math.max(1, Math.ceil(totalPx / capacity));
+  document.getElementById('senderCount').textContent = senderN + ' 张';
+  if (senderN > 1) {
+    document.getElementById('senderCount').style.color = '#ffab40';
+  } else {
+    document.getElementById('senderCount').style.color = '#00e676';
+  }
+
+  // 模组
+  const modCols = Math.ceil(w_mm / modW);
+  const modRows = Math.ceil(h_mm / modH);
+  const totalMods = modCols * modRows;
+  const realW = modCols * modW;
+  const realH = modRows * modH;
+
+  document.getElementById('moduleCount').textContent = totalMods + ' 个（' + modCols + '×' + modRows + '）';
+  document.getElementById('receiverCount').textContent = totalMods + ' 张（按每模组1张）';
+
+  // 视频格式推荐 — 按像素总数最接近的标准分辨率
+  let bestVideo = videoResolutions[0];
+  let bestDiff = Infinity;
+  for (const v of videoResolutions) {
+    const diff = Math.abs(v.w - resW) + Math.abs(v.h - resH);
+    if (diff < bestDiff) { bestDiff = diff; bestVideo = v; }
+  }
+  document.getElementById('videoFormat').textContent = bestVideo.label;
+  if (bestDiff > resW * 0.1) {
+    document.getElementById('videoFormat').style.color = '#ffab40';
+    document.getElementById('resolutionWarning').style.display = 'block';
+    document.getElementById('resolutionWarning').textContent = '⚠️ 屏幕分辨率与标准视频格式差异较大，建议自定义视频画布为 ' + resW + '×' + resH;
+  } else {
+    document.getElementById('videoFormat').style.color = '#00e676';
+    document.getElementById('resolutionWarning').style.display = 'none';
+  }
+
+  // 功耗估算
+  const area = (realW * realH) / 1000000; // m²
+  let avgPowerPerM2, maxPowerPerM2;
+  if (type === 'outdoor') {
+    avgPowerPerM2 = 500;
+    maxPowerPerM2 = 1200;
+  } else {
+    avgPowerPerM2 = 250;
+    maxPowerPerM2 = 700;
+  }
+  const avgPower = area * avgPowerPerM2;
+  const maxPower = area * maxPowerPerM2;
+
+  document.getElementById('powerEst').textContent = '约 ' + (avgPower/1000).toFixed(1) + ' kW（平均）';
+  document.getElementById('detailPower').textContent = (avgPower/1000).toFixed(2) + ' kW（' + area.toFixed(2) + ' m² × ' + avgPowerPerM2 + ' W/m²）';
+  document.getElementById('detailMaxPower').textContent = (maxPower/1000).toFixed(2) + ' kW（全白峰值）';
+
+  // 详细参数
+  document.getElementById('detailArea').textContent = area.toFixed(2) + ' m²';
+  document.getElementById('detailWpx').textContent = resW.toLocaleString() + ' px';
+  document.getElementById('detailHpx').textContent = resH.toLocaleString() + ' px';
+  document.getElementById('detailModCols').textContent = modCols + ' 列';
+  document.getElementById('detailModRows').textContent = modRows + ' 行';
+  document.getElementById('detailRealW').textContent = (realW/1000).toFixed(3) + ' m（' + realW.toFixed(0) + ' mm）';
+  document.getElementById('detailRealH').textContent = (realH/1000).toFixed(3) + ' m（' + realH.toFixed(0) + ' mm）';
+  document.getElementById('detailVideo').textContent = bestVideo.label;
+
+  // 保存到 localStorage
+  saveSettings();
+}
+
+// 数字格式化
+function formatNum(n) {
+  if (n >= 100000000) return (n/100000000).toFixed(2) + ' 亿';
+  if (n >= 10000) return (n/10000).toFixed(1) + ' 万';
+  return n.toLocaleString();
+}
+
+// 预设
+function setPreset(w, h, p) {
+  document.getElementById('width').value = w;
+  document.getElementById('height').value = h;
+  document.getElementById('pitch').value = p;
+  document.getElementById('customPitch').value = p;
+  calc();
+}
+
+// 保存/读取设置
+function saveSettings() {
+  const s = {
+    w: document.getElementById('width').value,
+    h: document.getElementById('height').value,
+    pitch: document.getElementById('pitch').value,
+    cp: document.getElementById('customPitch').value,
+    mw: document.getElementById('modW').value,
+    mh: document.getElementById('modH').value,
+    type: document.getElementById('screenType').value,
+    sender: document.getElementById('senderCard').value,
+  };
+  localStorage.setItem('led_calc_settings', JSON.stringify(s));
+}
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('led_calc_settings'));
+    if (!s) return;
+    if (s.w) document.getElementById('width').value = s.w;
+    if (s.h) document.getElementById('height').value = s.h;
+    if (s.pitch !== undefined) document.getElementById('pitch').value = s.pitch;
+    if (s.cp) document.getElementById('customPitch').value = s.cp;
+    if (s.mw) document.getElementById('modW').value = s.mw;
+    if (s.mh) document.getElementById('modH').value = s.mh;
+    if (s.type) document.getElementById('screenType').value = s.type;
+    if (s.sender) document.getElementById('senderCard').value = s.sender;
+  } catch(e) {}
+}
+
+function resetAll() {
+  localStorage.removeItem('led_calc_settings');
+  document.getElementById('width').value = 5.12;
+  document.getElementById('height').value = 2.88;
+  document.getElementById('pitch').value = '2.5';
+  document.getElementById('customPitch').value = 2.5;
+  document.getElementById('modW').value = 320;
+  document.getElementById('modH').value = 160;
+  document.getElementById('screenType').value = 'indoor';
+  document.getElementById('senderCard').value = 'mctrl660';
+  calc();
+}
+
+// 事件绑定
+['width','height','pitch','customPitch','modW','modH','screenType','senderCard'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calc);
+  document.getElementById(id).addEventListener('change', calc);
+});
+
+// 初始化
+loadSettings();
+calc();
+</script>
+</body>
+</html>
