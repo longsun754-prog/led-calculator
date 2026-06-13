@@ -111,6 +111,13 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
 .diagram-tools select { width: auto; min-width: 210px; }
 .diagram-host { margin-top: 14px; min-height: 330px; border: 1px solid #2c4653; border-radius: 12px; background: #07121a; overflow: auto; }
 .diagram-host svg { display: block; width: 100%; height: auto; min-width: 760px; }
+.diagram-host.regenerated { animation: diagramPulse 0.7s ease; }
+.diagram-status { margin-left: auto; color: #8fa4ae; font-size: 0.8rem; }
+@keyframes diagramPulse {
+  0% { box-shadow: 0 0 0 0 rgba(39, 215, 232, 0); border-color: #2c4653; }
+  35% { box-shadow: 0 0 0 4px rgba(39, 215, 232, 0.12); border-color: #27d7e8; }
+  100% { box-shadow: 0 0 0 0 rgba(39, 215, 232, 0); border-color: #2c4653; }
+}
 .btn {
   min-height: 40px;
   padding: 8px 15px;
@@ -246,30 +253,41 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       <span class="section-note">默认值用于初步方案，施工前应按具体设备规格复核</span>
     </div>
 
-    <p class="group-label">接收卡带载</p>
+    <p class="group-label">接收卡（按每列从上往下带载）</p>
     <div class="row">
       <div class="col col-wide">
         <label for="receiverModel">接收卡型号 / 备注</label>
         <input type="text" id="receiverModel" value="诺瓦 MRV416（示例）">
       </div>
       <div class="col">
-        <label for="rxCols">每卡横向带载模组</label>
-        <input type="number" id="rxCols" value="4" step="1" min="1">
+        <label for="rxModulesVertical">每张接收卡纵向带载模组</label>
+        <input type="number" id="rxModulesVertical" value="8" step="1" min="1">
+        <div class="hint">例：每列纵向 16 张模组、每卡带 8 张，则每列需要 2 张接收卡</div>
       </div>
       <div class="col">
-        <label for="rxRows">每卡纵向带载模组</label>
-        <input type="number" id="rxRows" value="3" step="1" min="1">
-      </div>
-      <div class="col">
-        <label for="maxCardsPerPort">每网口最多串联接收卡</label>
-        <input type="number" id="maxCardsPerPort" value="20" step="1" min="1">
-        <div class="hint">作为布线规划上限，不代替厂家带载校核</div>
+        <label for="psuModulesVertical">每台电源纵向带载模组</label>
+        <input type="number" id="psuModulesVertical" value="6" step="1" min="1">
+        <div class="hint">电源数量按每列分别向上取整，不跨列合并</div>
       </div>
     </div>
 
     <div class="field-group">
-      <p class="group-label">发送设备与网口</p>
+      <p class="group-label">5V 电源</p>
       <div class="row">
+        <div class="col col-wide">
+          <label for="psuModel">电源型号 / 备注</label>
+          <input type="text" id="psuModel" value="5V 40A 200W">
+        </div>
+        <div class="col">
+          <label for="psuWatt">单台额定功率（W，仅作记录）</label>
+          <input type="number" id="psuWatt" value="200" step="10" min="1">
+        </div>
+      </div>
+    </div>
+
+    <details class="field-group">
+      <summary class="group-label" style="cursor:pointer">高级设置：发送设备、网口和线长</summary>
+      <div class="row" style="margin-top:12px">
         <div class="col col-wide">
           <label for="senderCard">发送设备</label>
           <select id="senderCard">
@@ -292,27 +310,9 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
           <label for="portCapacity">单网口像素带载</label>
           <input type="number" id="portCapacity" value="650000" step="10000" min="1">
         </div>
-      </div>
-    </div>
-
-    <div class="field-group">
-      <p class="group-label">5V 电源与线材</p>
-      <div class="row">
-        <div class="col col-wide">
-          <label for="psuModel">电源型号 / 备注</label>
-          <input type="text" id="psuModel" value="5V 40A 200W">
-        </div>
         <div class="col">
-          <label for="psuWatt">单台额定功率（W）</label>
-          <input type="number" id="psuWatt" value="200" step="10" min="1">
-        </div>
-        <div class="col">
-          <label for="psuOutputs">单台 DC 输出路数</label>
-          <input type="number" id="psuOutputs" value="6" step="1" min="1">
-        </div>
-        <div class="col">
-          <label for="psuUsage">建议使用率（%）</label>
-          <input type="number" id="psuUsage" value="80" step="1" min="1" max="100">
+          <label for="maxCardsPerPort">每网口最多串联接收卡</label>
+          <input type="number" id="maxCardsPerPort" value="20" step="1" min="1">
         </div>
       </div>
       <div class="row" style="margin-top:14px">
@@ -336,7 +336,7 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
           <input type="text" id="moduleCableType" value="16P 模组排线">
         </div>
       </div>
-    </div>
+    </details>
   </section>
 
   <section class="card">
@@ -401,6 +401,7 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       <button class="btn" type="button" id="refreshDiagram">重新生成</button>
       <button class="btn" type="button" id="exportSvg">导出 SVG</button>
       <button class="btn" type="button" id="exportPng">导出 PNG</button>
+      <span id="diagramStatus" class="diagram-status">图纸会随参数自动更新</span>
     </div>
     <div id="diagramHost" class="diagram-host" aria-live="polite"></div>
   </section>
@@ -429,9 +430,9 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
 
   <section class="card tips">
     <strong>工程说明：</strong><br>
-    1. 接收卡数量按“横向带载模组 × 纵向带载模组”的矩形分区计算，比单纯用模组总数相除更贴近实际排布。<br>
+    1. 接收卡按每一列从上往下分段计算：每列接收卡数 = 纵向模组数 ÷ 每卡带载模组数，向上取整。<br>
     2. 网口数量同时校核单口像素带载和每口串联接收卡数量；主网线、屏内短网线、备份线分别统计。<br>
-    3. 5V 电源数量同时校核 DC 输出路数和最大功耗，取两者中的较大值；5V 电源线按每个模组和每张接收卡各 1 路估算。<br>
+    3. 5V 电源同样按每一列从上往下分段计算，不跨列合并；功耗只作参考，不反推电源数量。<br>
     4. 模组排线按每个模组 1 条估算。不同箱体、HUB 板和接收卡接法可能不同，生产前必须按厂家 CAD、带载文件和电气图复核。<br>
     5. 本工具用于方案和物料预估，不替代专业配电设计、结构设计及现场安全验收。
   </section>
@@ -465,19 +466,19 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
 
   var inputIds = [
     "width", "height", "pitch", "customPitch", "modW", "modH", "screenType",
-    "reservePercent", "receiverModel", "rxCols", "rxRows", "maxCardsPerPort",
+    "reservePercent", "receiverModel", "rxModulesVertical", "psuModulesVertical", "maxCardsPerPort",
     "senderCard", "senderCapacity", "senderPorts", "portCapacity", "psuModel",
-    "psuWatt", "psuOutputs", "psuUsage", "mainCableLength", "patchCableLength",
+    "psuWatt", "mainCableLength", "patchCableLength",
     "backupNetwork", "moduleCableType", "projectName", "diagramType"
   ];
 
   var defaults = {
     width: "5.12", height: "2.88", pitch: "2.5", customPitch: "2.5",
     modW: "320", modH: "160", screenType: "indoor", reservePercent: "10",
-    receiverModel: "诺瓦 MRV416（示例）", rxCols: "4", rxRows: "3",
+    receiverModel: "诺瓦 MRV416（示例）", rxModulesVertical: "8", psuModulesVertical: "6",
     maxCardsPerPort: "20", senderCard: "mctrl660", senderCapacity: "2300000",
     senderPorts: "4", portCapacity: "650000", psuModel: "5V 40A 200W",
-    psuWatt: "200", psuOutputs: "6", psuUsage: "80", mainCableLength: "30",
+    psuWatt: "200", mainCableLength: "30",
     patchCableLength: "0.5", backupNetwork: true, moduleCableType: "16P 模组排线",
     projectName: "LED显示屏项目", diagramType: "topology"
   };
@@ -541,15 +542,13 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     var modW = positive(numberValue("modW", 320), 320);
     var modH = positive(numberValue("modH", 160), 160);
     var reserveRatio = Math.max(0, numberValue("reservePercent", 10)) / 100;
-    var rxCols = Math.max(1, integerValue("rxCols", 4));
-    var rxRows = Math.max(1, integerValue("rxRows", 3));
+    var rxModulesVertical = Math.max(1, integerValue("rxModulesVertical", 8));
+    var psuModulesVertical = Math.max(1, integerValue("psuModulesVertical", 6));
     var maxCardsPerPort = Math.max(1, integerValue("maxCardsPerPort", 20));
     var senderCapacity = positive(numberValue("senderCapacity", 2300000), 2300000);
     var senderPorts = Math.max(1, integerValue("senderPorts", 4));
     var portCapacity = positive(numberValue("portCapacity", 650000), 650000);
     var psuWatt = positive(numberValue("psuWatt", 200), 200);
-    var psuOutputs = Math.max(1, integerValue("psuOutputs", 6));
-    var psuUsage = Math.min(100, Math.max(1, numberValue("psuUsage", 80))) / 100;
     var mainCableLength = Math.max(0, numberValue("mainCableLength", 30));
     var patchCableLength = Math.max(0, numberValue("patchCableLength", 0.5));
     var backupNetwork = el("backupNetwork").checked;
@@ -571,9 +570,8 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     var resH = moduleRows * modulePxH;
     var totalPixels = resW * resH;
 
-    var receiverGridCols = Math.ceil(moduleCols / rxCols);
-    var receiverGridRows = Math.ceil(moduleRows / rxRows);
-    var receiverCount = receiverGridCols * receiverGridRows;
+    var receiversPerColumn = Math.ceil(moduleRows / rxModulesVertical);
+    var receiverCount = moduleCols * receiversPerColumn;
 
     var portsByPixels = Math.ceil(totalPixels / portCapacity);
     var portsByCards = Math.ceil(receiverCount / maxCardsPerPort);
@@ -606,10 +604,8 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     var maxPowerRate = indoor ? 700 : 1200;
     var avgPower = realArea * avgPowerRate;
     var maxPower = realArea * maxPowerRate;
-    var usablePsuPower = psuWatt * psuUsage;
-    var psuByOutputs = Math.ceil(powerCableWorking / psuOutputs);
-    var psuByPower = Math.ceil(maxPower / usablePsuPower);
-    var psuCount = Math.max(1, psuByOutputs, psuByPower);
+    var psusPerColumn = Math.ceil(moduleRows / psuModulesVertical);
+    var psuCount = moduleCols * psusPerColumn;
     var psuPurchase = ceilReserve(psuCount, reserveRatio);
 
     var video = recommendVideo(resW, resH);
@@ -623,14 +619,6 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     if (senderCount > 1) {
       warnings.push("当前方案需要 " + senderCount + " 台发送设备，请规划多机同步、拼接或备份方式。");
     }
-    if (usedPorts > receiverCount) {
-      warnings.push("像素带载需要 " + usedPorts + " 个网口，但当前只有 " + receiverCount + " 张接收卡，单卡带载区域过大，请缩小每卡带载模组数。");
-    }
-    if (psuByPower > psuByOutputs) {
-      warnings.push("电源数量由最大功耗约束决定（" + psuByPower + " 台），高于按输出路数计算的 " + psuByOutputs + " 台。");
-    } else if (psuByOutputs > psuByPower) {
-      warnings.push("电源数量由 DC 输出路数约束决定（" + psuByOutputs + " 台），高于按功率计算的 " + psuByPower + " 台。");
-    }
 
     var state = {
       projectName: el("projectName").value.trim() || "LED显示屏项目",
@@ -638,9 +626,10 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       moduleCols: moduleCols, moduleRows: moduleRows, moduleCount: moduleCount,
       realWmm: realWmm, realHmm: realHmm, realArea: realArea,
       modulePxW: modulePxW, modulePxH: modulePxH, resW: resW, resH: resH,
-      totalPixels: totalPixels, receiverGridCols: receiverGridCols,
-      receiverGridRows: receiverGridRows, receiverCount: receiverCount,
-      rxCols: rxCols, rxRows: rxRows, maxCardsPerPort: maxCardsPerPort,
+      totalPixels: totalPixels, receiversPerColumn: receiversPerColumn,
+      receiverCount: receiverCount, rxModulesVertical: rxModulesVertical,
+      psusPerColumn: psusPerColumn, psuModulesVertical: psuModulesVertical,
+      maxCardsPerPort: maxCardsPerPort,
       senderCount: senderCount, senderPorts: senderPorts, senderCapacity: senderCapacity,
       portCapacity: portCapacity, portsByPixels: portsByPixels, portsByCards: portsByCards,
       usedPorts: usedPorts, mainNetworkWorking: mainNetworkWorking,
@@ -654,9 +643,7 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       modulePowerPurchase: modulePowerPurchase, receiverPowerPurchase: receiverPowerPurchase,
       powerCableWorking: powerCableWorking, powerCablePurchase: powerCablePurchase,
       avgPowerRate: avgPowerRate, maxPowerRate: maxPowerRate, avgPower: avgPower,
-      maxPower: maxPower, psuWatt: psuWatt, psuOutputs: psuOutputs,
-      psuUsage: psuUsage, usablePsuPower: usablePsuPower,
-      psuByOutputs: psuByOutputs, psuByPower: psuByPower,
+      maxPower: maxPower, psuWatt: psuWatt,
       psuCount: psuCount, psuPurchase: psuPurchase, reserveRatio: reserveRatio,
       receiverModel: el("receiverModel").value.trim() || "接收卡",
       senderLabel: el("senderCard").options[el("senderCard").selectedIndex].text,
@@ -677,9 +664,9 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
   function buildBom(s) {
     return [
       { category: "屏体", item: "LED 模组", spec: "P" + s.pitch + "，" + s.modW + "×" + s.modH + " mm，" + s.modulePxW + "×" + s.modulePxH + " px", need: s.moduleCount, buy: ceilReserve(s.moduleCount, s.reserveRatio), unit: "张", basis: s.moduleCols + " 列 × " + s.moduleRows + " 行" },
-      { category: "控制", item: "接收卡", spec: s.receiverModel, need: s.receiverCount, buy: ceilReserve(s.receiverCount, s.reserveRatio), unit: "张", basis: s.receiverGridCols + " × " + s.receiverGridRows + " 个带载分区" },
+      { category: "控制", item: "接收卡", spec: s.receiverModel, need: s.receiverCount, buy: ceilReserve(s.receiverCount, s.reserveRatio), unit: "张", basis: s.moduleCols + " 列 × 每列 " + s.receiversPerColumn + " 张（每卡纵向带 " + s.rxModulesVertical + " 模组）" },
       { category: "控制", item: "发送设备", spec: s.senderLabel, need: s.senderCount, buy: s.senderCount, unit: "台", basis: "像素与网口双重校核，不自动增加备机" },
-      { category: "供电", item: "5V 开关电源", spec: s.psuModel, need: s.psuCount, buy: s.psuPurchase, unit: "台", basis: "输出路数需 " + s.psuByOutputs + " 台；功率需 " + s.psuByPower + " 台" },
+      { category: "供电", item: "5V 开关电源", spec: s.psuModel, need: s.psuCount, buy: s.psuPurchase, unit: "台", basis: s.moduleCols + " 列 × 每列 " + s.psusPerColumn + " 台（每台纵向带 " + s.psuModulesVertical + " 模组）" },
       { category: "信号线", item: "主网线", spec: "平均 " + s.mainCableLength + " m/根，含 " + s.mainNetworkBackup + " 根备份", need: s.mainNetworkInstall, buy: s.mainNetworkPurchase, unit: "根", basis: s.usedPorts + " 个使用网口 + 主链路备份" },
       { category: "信号线", item: "屏内短网线", spec: "平均 " + s.patchCableLength + " m/根", need: s.internalNetworkWorking, buy: s.internalNetworkPurchase, unit: "根", basis: "接收卡串联段数 = 接收卡 - 网口链路" },
       { category: "信号线", item: "模组连接线", spec: s.moduleCableType, need: s.moduleCableWorking, buy: s.moduleCablePurchase, unit: "条", basis: "每张模组 1 条" },
@@ -720,14 +707,14 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       ["单模组分辨率", s.modulePxW + " × " + s.modulePxH + " px", "模组尺寸 ÷ 点间距"],
       ["屏幕分辨率", formatInteger(s.resW) + " × " + formatInteger(s.resH) + " px", "模组像素 × 模组行列"],
       ["模组排布", s.moduleCols + " 列 × " + s.moduleRows + " 行 = " + s.moduleCount + " 张", "整模组排布"],
-      ["接收卡排布", s.receiverGridCols + " 列 × " + s.receiverGridRows + " 行 = " + s.receiverCount + " 张", "每卡 " + s.rxCols + "×" + s.rxRows + " 张模组"],
+      ["接收卡排布", s.moduleCols + " 列 × 每列 " + s.receiversPerColumn + " 张 = " + s.receiverCount + " 张", "每张卡从上往下带 " + s.rxModulesVertical + " 张模组"],
       ["网口带载", s.usedPorts + " 口", "像素需 " + s.portsByPixels + " 口；接收卡串联需 " + s.portsByCards + " 口"],
       ["主网线", s.mainNetworkInstall + " 根（工作 " + s.mainNetworkWorking + " + 备份 " + s.mainNetworkBackup + "）", "建议采购 " + s.mainNetworkPurchase + " 根"],
       ["屏内短网线", s.internalNetworkWorking + " 根", "建议采购 " + s.internalNetworkPurchase + " 根"],
       ["网线长度估算", "安装约 " + s.networkMetersInstall.toFixed(1) + " m", "含余量建议约 " + s.networkMetersPurchase + " m"],
       ["模组连接线", s.moduleCableWorking + " 条", "含余量建议采购 " + s.moduleCablePurchase + " 条"],
       ["5V 电源线", s.powerCableWorking + " 条", "模组 " + s.modulePowerLines + " + 接收卡 " + s.receiverPowerLines + "；建议采购 " + s.powerCablePurchase],
-      ["5V 电源数量", s.psuCount + " 台", "按端口 " + s.psuByOutputs + " 台；按 " + Math.round(s.psuUsage * 100) + "% 功率使用率 " + s.psuByPower + " 台"],
+      ["5V 电源数量", s.moduleCols + " 列 × 每列 " + s.psusPerColumn + " 台 = " + s.psuCount + " 台", "每台电源从上往下带 " + s.psuModulesVertical + " 张模组"],
       ["平均 / 最大功耗", (s.avgPower / 1000).toFixed(2) + " / " + (s.maxPower / 1000).toFixed(2) + " kW", s.avgPowerRate + " / " + s.maxPowerRate + " W/m² 估算"],
       ["推荐视频画布", s.video.label, "最接近当前分辨率与宽高比的标准格式"]
     ];
@@ -799,7 +786,7 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     var cellW = gridW / displayCols;
     var cellH = gridH / displayRows;
     var out = [svgHeader(width, height, "模组与接收卡分区图")];
-    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml("实际排布 " + s.moduleCols + " 列 × " + s.moduleRows + " 行｜接收卡分区 " + s.receiverGridCols + " × " + s.receiverGridRows + "｜每卡最多 " + s.rxCols + "×" + s.rxRows + " 模组") + "</text>");
+    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml("实际排布 " + s.moduleCols + " 列 × " + s.moduleRows + " 行｜每列 " + s.receiversPerColumn + " 张接收卡｜每卡从上往下带 " + s.rxModulesVertical + " 张模组") + "</text>");
 
     for (var r = 0; r < displayRows; r++) {
       for (var c = 0; c < displayCols; c++) {
@@ -813,26 +800,24 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
       }
     }
 
-    var visibleReceiverCols = Math.ceil(displayCols / s.rxCols);
-    var visibleReceiverRows = Math.ceil(displayRows / s.rxRows);
-    for (var rr = 0; rr < visibleReceiverRows; rr++) {
-      for (var rc = 0; rc < visibleReceiverCols; rc++) {
-        var bx = x0 + rc * s.rxCols * cellW;
-        var by = y0 + rr * s.rxRows * cellH;
-        var bw = Math.min(s.rxCols, displayCols - rc * s.rxCols) * cellW;
-        var bh = Math.min(s.rxRows, displayRows - rr * s.rxRows) * cellH;
-        var receiverIndex = rr * s.receiverGridCols + rc + 1;
+    for (var rc = 0; rc < displayCols; rc++) {
+      var visibleReceiverRows = Math.ceil(displayRows / s.rxModulesVertical);
+      for (var rr = 0; rr < visibleReceiverRows; rr++) {
+        var bx = x0 + rc * cellW;
+        var by = y0 + rr * s.rxModulesVertical * cellH;
+        var bw = cellW;
+        var bh = Math.min(s.rxModulesVertical, displayRows - rr * s.rxModulesVertical) * cellH;
+        var receiverIndex = rc * s.receiversPerColumn + rr + 1;
         out.push("<rect x=\"" + bx.toFixed(2) + "\" y=\"" + by.toFixed(2) + "\" width=\"" + bw.toFixed(2) + "\" height=\"" + bh.toFixed(2) + "\" fill=\"none\" stroke=\"#b18cff\" stroke-width=\"2.4\"/>");
-        if (bw > 55 && bh > 34) {
-          out.push("<rect x=\"" + (bx + 6).toFixed(2) + "\" y=\"" + (by + 6).toFixed(2) + "\" width=\"50\" height=\"20\" rx=\"5\" fill=\"#b18cff\"/>");
-          out.push("<text x=\"" + (bx + 31).toFixed(2) + "\" y=\"" + (by + 20).toFixed(2) + "\" text-anchor=\"middle\" fill=\"#0b1220\" font-family=\"Consolas\" font-size=\"10\" font-weight=\"700\">RC" + receiverIndex + "</text>");
+        if (bw > 22 && bh > 34) {
+          out.push("<text x=\"" + (bx + bw / 2).toFixed(2) + "\" y=\"" + (by + 16).toFixed(2) + "\" text-anchor=\"middle\" fill=\"#d9c8ff\" font-family=\"Consolas\" font-size=\"9\" font-weight=\"700\">RC" + receiverIndex + "</text>");
         }
       }
     }
 
     out.push("<rect x=\"70\" y=\"674\" width=\"24\" height=\"18\" fill=\"#102631\" stroke=\"#294553\"/><text x=\"104\" y=\"688\" class=\"t small\">LED 模组（每张 1 条排线 + 1 条 5V 线）</text>");
-    out.push("<rect x=\"430\" y=\"674\" width=\"24\" height=\"18\" fill=\"none\" stroke=\"#b18cff\" stroke-width=\"2.4\"/><text x=\"464\" y=\"688\" class=\"t small\">接收卡带载分区</text>");
-    out.push("<text x=\"70\" y=\"724\" class=\"t small muted\">模组排线需用 " + s.moduleCableWorking + " 条，建议采购 " + s.moduleCablePurchase + " 条；紫色区域边界代表一张接收卡的计划带载范围。</text>");
+    out.push("<rect x=\"430\" y=\"674\" width=\"24\" height=\"18\" fill=\"none\" stroke=\"#b18cff\" stroke-width=\"2.4\"/><text x=\"464\" y=\"688\" class=\"t small\">接收卡竖向带载分段</text>");
+    out.push("<text x=\"70\" y=\"724\" class=\"t small muted\">每一列独立从上往下分段；" + s.moduleRows + " 张模组 ÷ " + s.rxModulesVertical + " 张/卡 = 每列 " + s.receiversPerColumn + " 张接收卡，共 " + s.receiverCount + " 张。</text>");
     if (displayCols < s.moduleCols || displayRows < s.moduleRows) {
       out.push("<text x=\"70\" y=\"748\" class=\"t small\" fill=\"#ffb74d\">屏体过大，图中仅绘制左上角 " + displayCols + "×" + displayRows + " 张模组作为分区示意，BOM 仍按完整屏体计算。</text>");
     }
@@ -842,51 +827,49 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
 
   function powerSvg(s) {
     var width = 1200;
-    var height = 690;
+    var height = 760;
     var out = [svgHeader(width, height, "电源与 5V 线分配图")];
-    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml(s.psuModel + "｜额定 " + s.psuWatt + " W｜建议按 " + Math.round(s.psuUsage * 100) + "% 使用｜DC 输出 " + s.psuOutputs + " 路/台") + "</text>");
+    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml(s.psuModel + "｜每台从上往下带 " + s.psuModulesVertical + " 张模组｜每列 " + s.psusPerColumn + " 台｜共 " + s.psuCount + " 台") + "</text>");
 
-    out.push("<rect x=\"55\" y=\"145\" width=\"230\" height=\"116\" rx=\"13\" class=\"box cyan\"/>");
-    out.push("<text x=\"78\" y=\"181\" class=\"t label\">AC 配电输入</text>");
-    out.push("<text x=\"78\" y=\"211\" class=\"t small\">最大功耗约 " + (s.maxPower / 1000).toFixed(2) + " kW</text>");
-    out.push("<text x=\"78\" y=\"237\" class=\"t small muted\">需由专业电工设计回路</text>");
-    out.push("<path d=\"M285 203 H392\" class=\"line\"/>");
+    out.push("<rect x=\"55\" y=\"105\" width=\"260\" height=\"100\" rx=\"13\" class=\"box cyan\"/>");
+    out.push("<text x=\"78\" y=\"141\" class=\"t label\">AC 配电输入</text>");
+    out.push("<text x=\"78\" y=\"170\" class=\"t small\">参考最大功耗 " + (s.maxPower / 1000).toFixed(2) + " kW</text>");
+    out.push("<path d=\"M315 155 H390\" class=\"line\"/>");
+    out.push("<rect x=\"390\" y=\"105\" width=\"350\" height=\"100\" rx=\"13\" class=\"box amber\"/>");
+    out.push("<text x=\"414\" y=\"141\" class=\"t label\">5V 电源 × " + s.psuCount + " 台</text>");
+    out.push("<text x=\"414\" y=\"170\" class=\"t small\">" + s.moduleCols + " 列 × 每列 " + s.psusPerColumn + " 台｜建议采购 " + s.psuPurchase + " 台</text>");
+    out.push("<path d=\"M740 155 H815\" class=\"line\"/>");
+    out.push("<rect x=\"815\" y=\"105\" width=\"330\" height=\"100\" rx=\"13\" class=\"box green\"/>");
+    out.push("<text x=\"839\" y=\"141\" class=\"t label\">LED 模组 × " + s.moduleCount + " 张</text>");
+    out.push("<text x=\"839\" y=\"170\" class=\"t small\">模组 5V 线 " + s.modulePowerLines + " 条</text>");
 
-    out.push("<rect x=\"392\" y=\"118\" width=\"360\" height=\"170\" rx=\"13\" class=\"box amber\"/>");
-    out.push("<text x=\"416\" y=\"155\" class=\"t label\">5V 开关电源组 × " + s.psuCount + " 台</text>");
-    out.push("<text x=\"416\" y=\"187\" class=\"t small\">按输出路数：至少 " + s.psuByOutputs + " 台</text>");
-    out.push("<text x=\"416\" y=\"216\" class=\"t small\">按最大功耗：" + s.psuByPower + " 台</text>");
-    out.push("<text x=\"416\" y=\"245\" class=\"t small muted\">建议采购（含备品）：" + s.psuPurchase + " 台</text>");
-    out.push("<path d=\"M752 169 H854\" class=\"line\"/><path d=\"M752 238 H854\" class=\"line\"/>");
-
-    out.push("<rect x=\"854\" y=\"116\" width=\"292\" height=\"106\" rx=\"13\" class=\"box green\"/>");
-    out.push("<text x=\"878\" y=\"151\" class=\"t label\">LED 模组 × " + s.moduleCount + "</text>");
-    out.push("<text x=\"878\" y=\"181\" class=\"t small\">5V 线需用 " + s.modulePowerLines + " 条</text>");
-    out.push("<rect x=\"854\" y=\"242\" width=\"292\" height=\"106\" rx=\"13\" class=\"box purple\"/>");
-    out.push("<text x=\"878\" y=\"277\" class=\"t label\">接收卡 × " + s.receiverCount + "</text>");
-    out.push("<text x=\"878\" y=\"307\" class=\"t small\">5V 线需用 " + s.receiverPowerLines + " 条</text>");
-
-    var y = 395;
-    out.push("<text x=\"55\" y=\"" + y + "\" class=\"t label\">代表性单台电源接法</text>");
-    out.push("<rect x=\"55\" y=\"" + (y + 30) + "\" width=\"280\" height=\"170\" rx=\"12\" class=\"box amber\"/>");
-    out.push("<text x=\"78\" y=\"" + (y + 66) + "\" class=\"t label\">5V PSU</text>");
-    out.push("<text x=\"78\" y=\"" + (y + 94) + "\" class=\"t small\">V+ / V- 输出端</text>");
-    out.push("<text x=\"78\" y=\"" + (y + 124) + "\" class=\"t small muted\">每路独立核对线径、端子与电流</text>");
-
-    var representative = Math.min(s.psuOutputs, 6);
-    for (var i = 0; i < representative; i++) {
-      var ly = y + 47 + i * 23;
-      out.push("<circle cx=\"318\" cy=\"" + ly + "\" r=\"5\" fill=\"#ffb74d\"/>");
-      out.push("<path d=\"M323 " + ly + " H" + (470 + i * 34) + "\" class=\"thin\"/>");
+    var x0 = 70, y0 = 255, gridW = 1060, gridH = 390;
+    var displayCols = Math.min(s.moduleCols, 48);
+    var displayRows = Math.min(s.moduleRows, 28);
+    var cellW = gridW / displayCols;
+    var cellH = gridH / displayRows;
+    for (var r = 0; r < displayRows; r++) {
+      for (var c = 0; c < displayCols; c++) {
+        var x = x0 + c * cellW;
+        var y = y0 + r * cellH;
+        out.push("<rect x=\"" + x.toFixed(2) + "\" y=\"" + y.toFixed(2) + "\" width=\"" + cellW.toFixed(2) + "\" height=\"" + cellH.toFixed(2) + "\" fill=\"#102631\" stroke=\"#294553\" stroke-width=\"0.8\"/>");
+      }
     }
-    out.push("<rect x=\"470\" y=\"" + (y + 39) + "\" width=\"280\" height=\"72\" rx=\"10\" class=\"box green\"/>");
-    out.push("<text x=\"492\" y=\"" + (y + 70) + "\" class=\"t label\">模组 5V 输入</text>");
-    out.push("<text x=\"492\" y=\"" + (y + 94) + "\" class=\"t small muted\">每模组按 1 路估算</text>");
-    out.push("<rect x=\"680\" y=\"" + (y + 132) + "\" width=\"280\" height=\"72\" rx=\"10\" class=\"box purple\"/>");
-    out.push("<text x=\"702\" y=\"" + (y + 163) + "\" class=\"t label\">接收卡 5V 输入</text>");
-    out.push("<text x=\"702\" y=\"" + (y + 187) + "\" class=\"t small muted\">每接收卡按 1 路估算</text>");
-
-    out.push("<text x=\"55\" y=\"650\" class=\"t small muted\">5V 电源线安装需用 " + s.powerCableWorking + " 条，含 " + Math.round(s.reserveRatio * 100) + "% 备品建议采购 " + s.powerCablePurchase + " 条。严禁仅凭示意图确定交流配电与线径。</text>");
+    for (var pc = 0; pc < displayCols; pc++) {
+      var visiblePsuRows = Math.ceil(displayRows / s.psuModulesVertical);
+      for (var pr = 0; pr < visiblePsuRows; pr++) {
+        var px = x0 + pc * cellW;
+        var py = y0 + pr * s.psuModulesVertical * cellH;
+        var ph = Math.min(s.psuModulesVertical, displayRows - pr * s.psuModulesVertical) * cellH;
+        var psuIndex = pc * s.psusPerColumn + pr + 1;
+        out.push("<rect x=\"" + px.toFixed(2) + "\" y=\"" + py.toFixed(2) + "\" width=\"" + cellW.toFixed(2) + "\" height=\"" + ph.toFixed(2) + "\" fill=\"none\" stroke=\"#ffb74d\" stroke-width=\"2.4\"/>");
+        if (cellW > 22 && ph > 32) {
+          out.push("<text x=\"" + (px + cellW / 2).toFixed(2) + "\" y=\"" + (py + 15).toFixed(2) + "\" text-anchor=\"middle\" fill=\"#ffd391\" font-family=\"Consolas\" font-size=\"9\" font-weight=\"700\">P" + psuIndex + "</text>");
+        }
+      }
+    }
+    out.push("<rect x=\"70\" y=\"680\" width=\"24\" height=\"18\" fill=\"none\" stroke=\"#ffb74d\" stroke-width=\"2.4\"/><text x=\"104\" y=\"694\" class=\"t small\">一台电源的竖向带载分段</text>");
+    out.push("<text x=\"70\" y=\"729\" class=\"t small muted\">每一列独立计算：" + s.moduleRows + " 张模组 ÷ " + s.psuModulesVertical + " 张/台 = 每列 " + s.psusPerColumn + " 台，共 " + s.psuCount + " 台。功耗只作参考，不参与台数计算。</text>");
     out.push("</svg>");
     return out.join("");
   }
@@ -900,6 +883,15 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
   function renderDiagram(s, type) {
     if (!s) return;
     el("diagramHost").innerHTML = diagramSvg(s, type);
+  }
+
+  function markDiagramRegenerated(message) {
+    var host = el("diagramHost");
+    var status = el("diagramStatus");
+    host.classList.remove("regenerated");
+    void host.offsetWidth;
+    host.classList.add("regenerated");
+    status.textContent = message;
   }
 
   function collectInputs() {
@@ -1108,8 +1100,14 @@ tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
     });
   });
 
-  el("diagramType").addEventListener("change", function () { renderDiagram(currentState, el("diagramType").value); });
-  el("refreshDiagram").addEventListener("click", function () { renderDiagram(currentState, el("diagramType").value); });
+  el("diagramType").addEventListener("change", function () {
+    renderDiagram(currentState, el("diagramType").value);
+    markDiagramRegenerated("已切换图纸类型");
+  });
+  el("refreshDiagram").addEventListener("click", function () {
+    calculate();
+    markDiagramRegenerated("已按当前参数重新生成图纸");
+  });
   el("exportSvg").addEventListener("click", exportCurrentSvg);
   el("exportPng").addEventListener("click", exportCurrentPng);
   el("exportConfig").addEventListener("click", exportConfig);
