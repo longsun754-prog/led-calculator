@@ -3,527 +3,1128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LED显示屏计算器</title>
+<title>LED显示屏工程计算器</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #09131c;
+  --panel: #13222d;
+  --panel-2: #0d1a23;
+  --line: #29404d;
+  --text: #e8f1f4;
+  --muted: #8ba0ab;
+  --cyan: #27d7e8;
+  --green: #35e58b;
+  --amber: #ffb74d;
+  --red: #ff6b6b;
+  --blue: #5ca9ff;
+  --purple: #b18cff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
-  background: #0f1923;
-  color: #e0e0e0;
+  margin: 0;
   min-height: 100vh;
-  padding: 20px;
+  padding: 22px;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(39, 215, 232, 0.09), transparent 34%),
+    radial-gradient(circle at 100% 25%, rgba(53, 229, 139, 0.07), transparent 28%),
+    var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
 }
-.container { max-width: 900px; margin: 0 auto; }
-h1 {
-  text-align: center;
-  color: #00e676;
-  font-size: 1.8em;
-  margin-bottom: 6px;
-  letter-spacing: 2px;
-}
-.subtitle { text-align: center; color: #78909c; margin-bottom: 24px; font-size: 0.9em; }
-
+button, input, select { font: inherit; }
+.container { width: min(1180px, 100%); margin: 0 auto; }
+.hero { text-align: center; padding: 16px 0 24px; }
+.hero h1 { margin: 0; color: var(--green); font-size: clamp(1.6rem, 3.2vw, 2.35rem); letter-spacing: 1px; }
+.hero p { margin: 8px 0 0; color: var(--muted); }
+.badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.badge { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: #b8c9d1; background: rgba(13, 26, 35, 0.72); font-size: 0.78rem; }
 .card {
-  background: #1a2732;
-  border-radius: 12px;
-  padding: 24px;
   margin-bottom: 16px;
-  border: 1px solid #263238;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(19, 34, 45, 0.97), rgba(14, 28, 37, 0.97));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
 }
-
 .section-title {
-  color: #00bcd4;
-  font-size: 1.1em;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #263238;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 17px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--cyan);
+  font-size: 1.08rem;
+  font-weight: 700;
 }
-
-.row { display: flex; gap: 16px; flex-wrap: wrap; }
-.col { flex: 1; min-width: 200px; }
-
-label {
-  display: block;
-  color: #90a4ae;
-  font-size: 0.85em;
-  margin-bottom: 4px;
-}
+.section-note { color: var(--muted); font-size: 0.78rem; font-weight: 400; text-align: right; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; }
+.col { flex: 1 1 190px; min-width: 0; }
+.col-wide { flex-basis: 280px; }
+.field-group { margin-top: 16px; padding-top: 16px; border-top: 1px dashed rgba(139, 160, 171, 0.23); }
+.group-label { margin: 0 0 11px; color: #b9cbd3; font-size: 0.84rem; font-weight: 700; }
+label { display: block; margin-bottom: 5px; color: #9db0b9; font-size: 0.82rem; }
 input, select {
   width: 100%;
-  padding: 10px 12px;
-  background: #0d1b23;
-  border: 1px solid #37474f;
-  border-radius: 8px;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #37505d;
+  border-radius: 9px;
+  outline: none;
   color: #fff;
-  font-size: 1em;
-  font-family: inherit;
-  transition: border-color 0.2s;
+  background: #091821;
+  transition: border-color 0.18s, box-shadow 0.18s;
 }
-input:focus, select:focus { outline: none; border-color: #00bcd4; }
-input::placeholder { color: #546e7a; }
-
-.preset-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.preset-btn {
-  padding: 6px 14px;
-  background: #1e3a4a;
-  border: 1px solid #2c5568;
-  border-radius: 20px;
-  color: #80deea;
+input:focus, select:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(39, 215, 232, 0.11); }
+input[type="checkbox"] { width: 18px; min-height: auto; height: 18px; accent-color: var(--cyan); }
+.checkline { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 8px 10px; border: 1px solid #37505d; border-radius: 9px; background: #091821; }
+.checkline label { margin: 0; color: #d6e2e7; cursor: pointer; }
+.hint { margin-top: 5px; color: #6f8792; font-size: 0.72rem; line-height: 1.45; }
+.preset-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+.preset-label { color: var(--muted); font-size: 0.8rem; }
+.preset {
+  padding: 6px 12px;
+  border: 1px solid #315568;
+  border-radius: 999px;
+  color: #9cebf3;
+  background: #153444;
   cursor: pointer;
-  font-size: 0.85em;
-  transition: all 0.2s;
-  white-space: nowrap;
 }
-.preset-btn:hover { background: #2c5568; }
-.preset-btn.active { background: #00bcd4; color: #000; border-color: #00bcd4; font-weight: bold; }
-
-.result-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-.result-item {
-  background: #0d1b23;
-  border-radius: 10px;
-  padding: 16px;
-  text-align: center;
-  border: 1px solid #263238;
-}
-.result-item.highlight {
-  border-color: #00e676;
-  background: #0a1f14;
-}
-.result-value {
-  font-size: 1.6em;
-  font-weight: bold;
-  color: #00e676;
-  font-variant-numeric: tabular-nums;
-  font-family: 'Consolas', 'Courier New', monospace;
-}
-.result-label { color: #78909c; font-size: 0.8em; margin-top: 4px; }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
-th {
-  background: #1e3a4a;
-  color: #80deea;
-  padding: 10px 12px;
-  text-align: left;
-  font-weight: 500;
-}
-td {
-  padding: 9px 12px;
-  border-bottom: 1px solid #1a2732;
-}
-tr:hover td { background: #15222b; }
-
-.tips { color: #78909c; font-size: 0.82em; line-height: 1.6; }
-.tips strong { color: #ffab40; }
-
-.btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+.preset:hover { border-color: var(--cyan); background: #1c4558; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 11px; }
+.result-item { min-height: 112px; padding: 14px 10px; border: 1px solid #263d49; border-radius: 11px; background: #091821; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.result-item.highlight { border-color: rgba(53, 229, 139, 0.58); background: #0a2019; }
+.result-value { color: var(--green); font: 700 clamp(1.05rem, 2.1vw, 1.43rem) Consolas, "Courier New", monospace; line-height: 1.25; overflow-wrap: anywhere; }
+.result-value.amber { color: var(--amber); }
+.result-label { margin-top: 6px; color: var(--muted); font-size: 0.76rem; }
+.warning-box { display: none; margin-top: 14px; padding: 11px 13px; border: 1px solid rgba(255, 183, 77, 0.35); border-radius: 9px; color: #ffd79b; background: rgba(74, 48, 14, 0.34); font-size: 0.82rem; line-height: 1.65; }
+.table-wrap { overflow-x: auto; border: 1px solid #263d49; border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 0.84rem; }
+th { padding: 10px 11px; color: #a9edf3; background: #193443; text-align: left; white-space: nowrap; }
+td { padding: 9px 11px; border-top: 1px solid #223844; color: #d8e3e7; vertical-align: top; }
+tbody tr:hover td { background: rgba(39, 215, 232, 0.035); }
+.qty { color: var(--green); font-weight: 700; font-family: Consolas, monospace; white-space: nowrap; }
+.secondary { color: var(--muted); }
+.diagram-tools, .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.diagram-tools select { width: auto; min-width: 210px; }
+.diagram-host { margin-top: 14px; min-height: 330px; border: 1px solid #2c4653; border-radius: 12px; background: #07121a; overflow: auto; }
+.diagram-host svg { display: block; width: 100%; height: auto; min-width: 760px; }
 .btn {
-  padding: 10px 24px;
-  border-radius: 8px;
-  border: none;
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid #3c5967;
+  border-radius: 9px;
+  color: #dce9ed;
+  background: #16303d;
   cursor: pointer;
-  font-size: 0.95em;
-  font-family: inherit;
-  transition: all 0.2s;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
 }
-.btn-primary { background: #00bcd4; color: #000; font-weight: bold; }
-.btn-primary:hover { background: #00e5ff; }
-.btn-outline { background: transparent; border: 1px solid #546e7a; color: #b0bec5; }
-.btn-outline:hover { border-color: #00bcd4; color: #fff; }
-
-@media (max-width: 600px) {
-  .row { flex-direction: column; }
-  .result-grid { grid-template-columns: repeat(2, 1fr); }
-  h1 { font-size: 1.4em; }
+.btn:hover { transform: translateY(-1px); border-color: var(--cyan); background: #1b3c4b; }
+.btn-primary { border-color: var(--cyan); color: #001419; background: var(--cyan); font-weight: 700; }
+.btn-primary:hover { background: #6be7f1; }
+.btn-green { border-color: var(--green); color: #052017; background: var(--green); font-weight: 700; }
+.btn-green:hover { background: #76efad; }
+.export-grid { display: grid; grid-template-columns: minmax(230px, 1fr) 2fr; gap: 16px; align-items: end; }
+.tips { color: #8fa4ae; font-size: 0.81rem; line-height: 1.75; }
+.tips strong { color: var(--amber); }
+.footer { padding: 8px 0 24px; color: #657c87; text-align: center; font-size: 0.75rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+@media (max-width: 720px) {
+  body { padding: 10px; }
+  .card { padding: 16px; border-radius: 12px; }
+  .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-item { min-height: 100px; }
+  .section-title { align-items: flex-start; flex-direction: column; }
+  .section-note { text-align: left; }
+  .export-grid { grid-template-columns: 1fr; }
+  .actions .btn { flex: 1 1 145px; }
 }
-
-#resolutionWarning { color: #ff5252; font-size: 0.85em; margin-top: 8px; display: none; }
+@media print {
+  body { padding: 0; color: #111; background: #fff; }
+  .container { width: 100%; }
+  .card { break-inside: avoid; color: #111; background: #fff; box-shadow: none; border-color: #bbb; }
+  .hero h1, .section-title, .result-value { color: #063; }
+  .diagram-tools, .actions, .preset-row, .footer { display: none !important; }
+  .diagram-host { border-color: #bbb; }
+  input, select { color: #111; background: #fff; }
+  th { color: #111; background: #ddd; }
+  td { color: #111; }
+}
 </style>
 </head>
 <body>
 <div class="container">
-
-<h1>🖥️ LED显示屏计算器</h1>
-<p class="subtitle">分辨率 · 发送卡 · 接收卡 · 功耗 · 视频格式 一键计算</p>
-
-<!-- 输入区 -->
-<div class="card">
-  <div class="section-title">📐 屏幕参数输入</div>
-  <div class="row">
-    <div class="col">
-      <label>屏幕宽度（米）</label>
-      <input type="number" id="width" value="5.12" step="0.01" min="0.01" placeholder="例：5.12">
+  <header class="hero">
+    <h1>LED显示屏工程计算器</h1>
+    <p>尺寸、控制系统、供电、线材、BOM 与接线图一体化计算</p>
+    <div class="badges">
+      <span class="badge">实际模组拼装尺寸</span>
+      <span class="badge">物料备品自动计入</span>
+      <span class="badge">配置可导入导出</span>
+      <span class="badge">SVG / PNG 接线图</span>
     </div>
-    <div class="col">
-      <label>屏幕高度（米）</label>
-      <input type="number" id="height" value="2.88" step="0.01" min="0.01" placeholder="例：2.88">
+  </header>
+
+  <section class="card">
+    <div class="section-title">
+      <span>1. 屏体参数</span>
+      <span class="section-note">输入目标尺寸，系统会向上取整为可施工的整模组尺寸</span>
     </div>
-    <div class="col">
-      <label>点间距 / 型号</label>
-      <select id="pitch">
-        <option value="">自定义输入 →</option>
-        <option value="0.9">P0.9 — 微间距</option>
-        <option value="1.25">P1.25</option>
-        <option value="1.5">P1.5</option>
-        <option value="1.86">P1.86</option>
-        <option value="2.0">P2.0</option>
-        <option value="2.5" selected>P2.5 — 室内常用</option>
-        <option value="3.0">P3.0</option>
-        <option value="4.0">P4.0 — 户外常用</option>
-        <option value="5.0">P5.0</option>
-        <option value="6.0">P6.0</option>
-        <option value="8.0">P8.0</option>
-        <option value="10.0">P10 — 大间距户外</option>
+    <div class="row">
+      <div class="col">
+        <label for="width">目标宽度（米）</label>
+        <input type="number" id="width" value="5.12" step="0.01" min="0.01">
+      </div>
+      <div class="col">
+        <label for="height">目标高度（米）</label>
+        <input type="number" id="height" value="2.88" step="0.01" min="0.01">
+      </div>
+      <div class="col">
+        <label for="pitch">点间距 / 型号</label>
+        <select id="pitch">
+          <option value="">自定义</option>
+          <option value="0.9">P0.9</option>
+          <option value="1.25">P1.25</option>
+          <option value="1.5">P1.5</option>
+          <option value="1.86">P1.86</option>
+          <option value="2">P2.0</option>
+          <option value="2.5" selected>P2.5</option>
+          <option value="3">P3.0</option>
+          <option value="4">P4.0</option>
+          <option value="5">P5.0</option>
+          <option value="6">P6.0</option>
+          <option value="8">P8.0</option>
+          <option value="10">P10</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="customPitch">实际点间距（mm）</label>
+        <input type="number" id="customPitch" value="2.5" step="0.01" min="0.1">
+      </div>
+    </div>
+    <div class="preset-row">
+      <span class="preset-label">快速预设：</span>
+      <button class="preset" type="button" data-preset="5.12,2.88,2.5,320,160">P2.5 5.12×2.88m</button>
+      <button class="preset" type="button" data-preset="3.84,2.16,1.86,320,160">P1.86 3.84×2.16m</button>
+      <button class="preset" type="button" data-preset="6.4,3.6,4,320,160">P4 6.4×3.6m</button>
+      <button class="preset" type="button" data-preset="9.6,5.76,5,320,160">P5 9.6×5.76m</button>
+      <button class="preset" type="button" data-preset="1.92,1.92,1.25,320,160">P1.25 1.92×1.92m</button>
+    </div>
+
+    <div class="field-group">
+      <p class="group-label">模组与环境</p>
+      <div class="row">
+        <div class="col">
+          <label for="modW">模组宽度（mm）</label>
+          <input type="number" id="modW" value="320" step="1" min="1">
+        </div>
+        <div class="col">
+          <label for="modH">模组高度（mm）</label>
+          <input type="number" id="modH" value="160" step="1" min="1">
+        </div>
+        <div class="col">
+          <label for="screenType">屏幕类型</label>
+          <select id="screenType">
+            <option value="indoor" selected>室内屏（250 / 700 W/m²）</option>
+            <option value="outdoor">户外屏（500 / 1200 W/m²）</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="reservePercent">备品余量（%）</label>
+          <input type="number" id="reservePercent" value="10" step="1" min="0" max="100">
+          <div class="hint">用于模组、接收卡、电源和线材的建议采购量</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>2. 控制与供电配置</span>
+      <span class="section-note">默认值用于初步方案，施工前应按具体设备规格复核</span>
+    </div>
+
+    <p class="group-label">接收卡带载</p>
+    <div class="row">
+      <div class="col col-wide">
+        <label for="receiverModel">接收卡型号 / 备注</label>
+        <input type="text" id="receiverModel" value="诺瓦 MRV416（示例）">
+      </div>
+      <div class="col">
+        <label for="rxCols">每卡横向带载模组</label>
+        <input type="number" id="rxCols" value="4" step="1" min="1">
+      </div>
+      <div class="col">
+        <label for="rxRows">每卡纵向带载模组</label>
+        <input type="number" id="rxRows" value="3" step="1" min="1">
+      </div>
+      <div class="col">
+        <label for="maxCardsPerPort">每网口最多串联接收卡</label>
+        <input type="number" id="maxCardsPerPort" value="20" step="1" min="1">
+        <div class="hint">作为布线规划上限，不代替厂家带载校核</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <p class="group-label">发送设备与网口</p>
+      <div class="row">
+        <div class="col col-wide">
+          <label for="senderCard">发送设备</label>
+          <select id="senderCard">
+            <option value="mctrl660" selected>诺瓦 MCTRL660</option>
+            <option value="mctrl4k">诺瓦 MCTRL4K</option>
+            <option value="ts852">TS852（参数可修改）</option>
+            <option value="s6">卡莱特 S6（参数可修改）</option>
+            <option value="custom">自定义发送设备</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="senderCapacity">单台总带载像素</label>
+          <input type="number" id="senderCapacity" value="2300000" step="10000" min="1">
+        </div>
+        <div class="col">
+          <label for="senderPorts">单台网口数</label>
+          <input type="number" id="senderPorts" value="4" step="1" min="1">
+        </div>
+        <div class="col">
+          <label for="portCapacity">单网口像素带载</label>
+          <input type="number" id="portCapacity" value="650000" step="10000" min="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <p class="group-label">5V 电源与线材</p>
+      <div class="row">
+        <div class="col col-wide">
+          <label for="psuModel">电源型号 / 备注</label>
+          <input type="text" id="psuModel" value="5V 40A 200W">
+        </div>
+        <div class="col">
+          <label for="psuWatt">单台额定功率（W）</label>
+          <input type="number" id="psuWatt" value="200" step="10" min="1">
+        </div>
+        <div class="col">
+          <label for="psuOutputs">单台 DC 输出路数</label>
+          <input type="number" id="psuOutputs" value="6" step="1" min="1">
+        </div>
+        <div class="col">
+          <label for="psuUsage">建议使用率（%）</label>
+          <input type="number" id="psuUsage" value="80" step="1" min="1" max="100">
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <div class="col">
+          <label for="mainCableLength">主网线平均长度（米/根）</label>
+          <input type="number" id="mainCableLength" value="30" step="1" min="0">
+        </div>
+        <div class="col">
+          <label for="patchCableLength">屏内短网线平均长度（米/根）</label>
+          <input type="number" id="patchCableLength" value="0.5" step="0.1" min="0">
+        </div>
+        <div class="col">
+          <label>主网线备份</label>
+          <div class="checkline">
+            <input type="checkbox" id="backupNetwork" checked>
+            <label for="backupNetwork">每个使用网口增加 1 根备份</label>
+          </div>
+        </div>
+        <div class="col">
+          <label for="moduleCableType">模组连接线规格</label>
+          <input type="text" id="moduleCableType" value="16P 模组排线">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>3. 核心计算结果</span>
+      <span class="section-note">绿色为主体参数，黄色为采购或带载重点</span>
+    </div>
+    <div class="result-grid">
+      <div class="result-item highlight"><div class="result-value" id="resDisplay">—</div><div class="result-label">实际屏幕分辨率</div></div>
+      <div class="result-item highlight"><div class="result-value" id="realSize">—</div><div class="result-label">实际施工尺寸</div></div>
+      <div class="result-item"><div class="result-value" id="totalPixels">—</div><div class="result-label">总像素数</div></div>
+      <div class="result-item"><div class="result-value" id="moduleCount">—</div><div class="result-label">模组数量</div></div>
+      <div class="result-item"><div class="result-value" id="receiverCount">—</div><div class="result-label">接收卡数量</div></div>
+      <div class="result-item"><div class="result-value amber" id="senderCount">—</div><div class="result-label">发送设备 / 使用网口</div></div>
+      <div class="result-item"><div class="result-value amber" id="psuCount">—</div><div class="result-label">5V 电源数量</div></div>
+      <div class="result-item"><div class="result-value amber" id="networkCableCount">—</div><div class="result-label">网线建议采购</div></div>
+      <div class="result-item"><div class="result-value" id="moduleCableCount">—</div><div class="result-label">模组连接线建议采购</div></div>
+      <div class="result-item"><div class="result-value" id="powerCableCount">—</div><div class="result-label">5V 电源线建议采购</div></div>
+      <div class="result-item"><div class="result-value" id="powerEst">—</div><div class="result-label">平均 / 最大功耗</div></div>
+      <div class="result-item"><div class="result-value" id="videoFormat">—</div><div class="result-label">推荐视频画布</div></div>
+    </div>
+    <div id="warningBox" class="warning-box"></div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>4. 工程明细</span>
+      <span class="section-note">线材“需用”不含备品，“建议采购”已包含设定余量</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目</th><th>计算结果</th><th>计算说明</th></tr></thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>5. 物料清单 BOM</span>
+      <span class="section-note">可直接导出 CSV，便于报价和备货</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>类别</th><th>物料</th><th>规格 / 备注</th><th>安装需用</th><th>建议采购</th><th>单位</th><th>依据</th></tr></thead>
+        <tbody id="bomBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">
+      <span>6. 自动接线图</span>
+      <span class="section-note">根据当前参数实时生成，可导出为 SVG 或 PNG 图片</span>
+    </div>
+    <div class="diagram-tools">
+      <select id="diagramType">
+        <option value="topology">控制系统与网线拓扑图</option>
+        <option value="layout">模组与接收卡分区图</option>
+        <option value="power">电源与 5V 线分配图</option>
       </select>
+      <button class="btn" type="button" id="refreshDiagram">重新生成</button>
+      <button class="btn" type="button" id="exportSvg">导出 SVG</button>
+      <button class="btn" type="button" id="exportPng">导出 PNG</button>
     </div>
-    <div class="col">
-      <label>自定义点间距（mm）</label>
-      <input type="number" id="customPitch" value="2.5" step="0.01" min="0.1" placeholder="自定义mm">
-    </div>
-  </div>
-  <div class="preset-btns">
-    <span style="color:#78909c;font-size:0.8em;line-height:30px;">快速预设：</span>
-    <button class="preset-btn" onclick="setPreset(5.12,2.88,2.5)">P2.5 16:9 5m²</button>
-    <button class="preset-btn" onclick="setPreset(3.84,2.16,1.86)">P1.86 16:9</button>
-    <button class="preset-btn" onclick="setPreset(6.4,3.6,4)">P4 户外大屏</button>
-    <button class="preset-btn" onclick="setPreset(9.6,5.76,5)">P5 户外超大</button>
-    <button class="preset-btn" onclick="setPreset(1.92,1.92,1.25)">P1.25 方形小屏</button>
-  </div>
+    <div id="diagramHost" class="diagram-host" aria-live="polite"></div>
+  </section>
 
-  <div class="row" style="margin-top:16px">
-    <div class="col">
-      <label>模组宽度（mm）</label>
-      <input type="number" id="modW" value="320" step="1">
+  <section class="card">
+    <div class="section-title">
+      <span>7. 配置导出</span>
+      <span class="section-note">JSON 可在其他电脑导入，HTML 报告包含参数、BOM 和三类接线图</span>
     </div>
-    <div class="col">
-      <label>模组高度（mm）</label>
-      <input type="number" id="modH" value="160" step="1">
+    <div class="export-grid">
+      <div>
+        <label for="projectName">项目名称</label>
+        <input type="text" id="projectName" value="LED显示屏项目">
+      </div>
+      <div class="actions">
+        <button class="btn btn-green" type="button" id="exportReport">导出完整 HTML 报告</button>
+        <button class="btn btn-primary" type="button" id="exportConfig">导出配置 JSON</button>
+        <button class="btn" type="button" id="importConfig">导入配置 JSON</button>
+        <button class="btn" type="button" id="exportBom">导出 BOM CSV</button>
+        <button class="btn" type="button" id="printPage">打印 / 保存 PDF</button>
+        <button class="btn" type="button" id="resetAll">重置默认值</button>
+        <input class="sr-only" type="file" id="configFile" accept=".json,application/json">
+      </div>
     </div>
-    <div class="col">
-      <label>屏幕类型</label>
-      <select id="screenType">
-        <option value="indoor" selected>室内屏</option>
-        <option value="outdoor">户外屏</option>
-      </select>
-    </div>
-    <div class="col">
-      <label>发送卡型号</label>
-      <select id="senderCard">
-        <option value="mctrl660" selected>诺瓦 MCTRL660 (230万像素)</option>
-        <option value="mctrl4k">诺瓦 MCTRL4K (829万像素)</option>
-        <option value="ts852">卡莱特 TS852 (230万像素)</option>
-        <option value="s6">卡莱特 S6 (230万像素)</option>
-      </select>
-    </div>
-  </div>
-</div>
+  </section>
 
-<!-- 结果区 -->
-<div class="card">
-  <div class="section-title">📊 计算结果</div>
-  <div class="result-grid">
-    <div class="result-item highlight">
-      <div class="result-value" id="resDisplay">—</div>
-      <div class="result-label">屏幕分辨率</div>
-    </div>
-    <div class="result-item highlight">
-      <div class="result-value" id="totalPixels">—</div>
-      <div class="result-label">总像素数</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="aspectRatio">—</div>
-      <div class="result-label">宽高比</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="senderCount">—</div>
-      <div class="result-label">发送卡数量</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="receiverCount">—</div>
-      <div class="result-label">接收卡数量（估算）</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="moduleCount">—</div>
-      <div class="result-label">模组数量</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="videoFormat">—</div>
-      <div class="result-label">推荐视频分辨率</div>
-    </div>
-    <div class="result-item">
-      <div class="result-value" id="powerEst">—</div>
-      <div class="result-label">预估功耗</div>
-    </div>
-  </div>
-  <div id="resolutionWarning"></div>
-</div>
+  <section class="card tips">
+    <strong>工程说明：</strong><br>
+    1. 接收卡数量按“横向带载模组 × 纵向带载模组”的矩形分区计算，比单纯用模组总数相除更贴近实际排布。<br>
+    2. 网口数量同时校核单口像素带载和每口串联接收卡数量；主网线、屏内短网线、备份线分别统计。<br>
+    3. 5V 电源数量同时校核 DC 输出路数和最大功耗，取两者中的较大值；5V 电源线按每个模组和每张接收卡各 1 路估算。<br>
+    4. 模组排线按每个模组 1 条估算。不同箱体、HUB 板和接收卡接法可能不同，生产前必须按厂家 CAD、带载文件和电气图复核。<br>
+    5. 本工具用于方案和物料预估，不替代专业配电设计、结构设计及现场安全验收。
+  </section>
 
-<!-- 参考信息 -->
-<div class="card">
-  <div class="section-title">📋 详细参数</div>
-  <div class="table-wrap">
-    <table>
-      <tr><th>参数</th><th>数值</th><th>说明</th></tr>
-      <tr><td>屏幕面积</td><td id="detailArea">—</td><td>宽 × 高</td></tr>
-      <tr><td>宽度像素</td><td id="detailWpx">—</td><td>宽(mm) ÷ 点间距(mm)</td></tr>
-      <tr><td>高度像素</td><td id="detailHpx">—</td><td>高(mm) ÷ 点间距(mm)</td></tr>
-      <tr><td>横向模组数</td><td id="detailModCols">—</td><td>屏宽 ÷ 模组宽</td></tr>
-      <tr><td>纵向模组数</td><td id="detailModRows">—</td><td>屏高 ÷ 模组高</td></tr>
-      <tr><td>实际屏宽</td><td id="detailRealW">—</td><td>模组宽 × 横向模组数（实际施工尺寸）</td></tr>
-      <tr><td>实际屏高</td><td id="detailRealH">—</td><td>模组高 × 纵向模组数（实际施工尺寸）</td></tr>
-      <tr><td>平均功耗</td><td id="detailPower">—</td><td>基于屏幕类型估算</td></tr>
-      <tr><td>最大功耗</td><td id="detailMaxPower">—</td><td>全白画面峰值</td></tr>
-      <tr><td>推荐视频格式</td><td id="detailVideo">—</td><td>最接近计算分辨率的16:9标准格式</td></tr>
-    </table>
-  </div>
-</div>
-
-<!-- 常用参考 -->
-<div class="card">
-  <div class="section-title">📖 常见点间距参考</div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>型号</th><th>点间距</th><th>最佳视距</th><th>典型像素/m²</th><th>适用场景</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>P0.9</td><td>0.9mm</td><td>≥1m</td><td>1,234,568</td><td>指挥中心、演播室</td></tr>
-        <tr><td>P1.25</td><td>1.25mm</td><td>≥1.5m</td><td>640,000</td><td>会议室、展厅</td></tr>
-        <tr><td>P1.5</td><td>1.5mm</td><td>≥1.5m</td><td>444,444</td><td>会议室、监控中心</td></tr>
-        <tr><td>P1.86</td><td>1.86mm</td><td>≥2m</td><td>288,000</td><td>展厅、商场</td></tr>
-        <tr><td>P2.0</td><td>2.0mm</td><td>≥2m</td><td>250,000</td><td>报告厅、展厅</td></tr>
-        <tr><td>P2.5</td><td>2.5mm</td><td>≥2.5m</td><td>160,000</td><td>会议室、教室</td></tr>
-        <tr><td>P3.0</td><td>3.0mm</td><td>≥3m</td><td>111,111</td><td>室内大厅、宴会厅</td></tr>
-        <tr><td>P4.0</td><td>4.0mm</td><td>≥4m</td><td>62,500</td><td>户外广告、灯杆屏</td></tr>
-        <tr><td>P5.0</td><td>5.0mm</td><td>≥5m</td><td>40,000</td><td>户外大屏、体育场</td></tr>
-        <tr><td>P8.0</td><td>8.0mm</td><td>≥8m</td><td>15,625</td><td>户外超大屏、楼宇</td></tr>
-        <tr><td>P10</td><td>10.0mm</td><td>≥10m</td><td>10,000</td><td>户外超远距、围栏屏</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-<div class="card tips">
-  <strong>💡 使用提示：</strong><br>
-  • <strong>发送卡</strong>：诺瓦MCTRL660单卡最大带载230万像素，超过需加卡｜MCTRL4K可带载829万(4K)<br>
-  • <strong>接收卡</strong>：通常一个模组配一张接收卡（如MRV416），此处按模组数估算<br>
-  • <strong>模组尺寸</strong>：P2.5/P3/P4常用320×160mm｜P1.86常用320×160mm｜P1.25常用320×160mm或256×128mm<br>
-  • <strong>视频格式</strong>：推荐用16:9标准分辨率，LED屏非标准比例时可自定义画布后裁切<br>
-  • <strong>功耗</strong>：室内屏平均约200-300W/m²｜户外屏平均约400-600W/m²｜全白峰值翻2-3倍<br>
-  • 所有数值自动保存，下次打开页面自动恢复
-</div>
-
-<div class="btn-row">
-  <button class="btn btn-outline" onclick="resetAll()">🔄 重置默认值</button>
-  <button class="btn btn-outline" onclick="window.print()">🖨️ 打印结果</button>
-</div>
-
+  <footer class="footer">数据仅保存在当前浏览器 localStorage；导出 JSON 后可在其他电脑继续编辑。</footer>
 </div>
 
 <script>
-// ========== 计算核心 ==========
-const senderCapacities = {
-  mctrl660: 2300000,
-  mctrl4k: 8294400,
-  ts852: 2300000,
-  s6: 2300000,
-};
+(function () {
+  "use strict";
 
-const videoResolutions = [
-  { w: 7680, h: 4320, label: '8K (7680×4320)' },
-  { w: 4096, h: 2160, label: 'DCI 4K (4096×2160)' },
-  { w: 3840, h: 2160, label: '4K UHD (3840×2160)' },
-  { w: 2560, h: 1440, label: '2K QHD (2560×1440)' },
-  { w: 2048, h: 1080, label: 'DCI 2K (2048×1080)' },
-  { w: 1920, h: 1080, label: 'Full HD (1920×1080)' },
-  { w: 1600, h: 900, label: 'HD+ (1600×900)' },
-  { w: 1366, h: 768, label: 'HD (1366×768)' },
-  { w: 1280, h: 720, label: '720p (1280×720)' },
-  { w: 1024, h: 576, label: '576p (1024×576)' },
-  { w: 960, h: 540, label: '540p (960×540)' },
-];
-
-function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-
-function calc() {
-  const w_m = parseFloat(document.getElementById('width').value) || 0;
-  const h_m = parseFloat(document.getElementById('height').value) || 0;
-
-  let pitch;
-  const sel = document.getElementById('pitch').value;
-  if (sel) {
-    pitch = parseFloat(sel);
-  } else {
-    pitch = parseFloat(document.getElementById('customPitch').value) || 0;
-  }
-
-  const modW = parseFloat(document.getElementById('modW').value) || 320;
-  const modH = parseFloat(document.getElementById('modH').value) || 160;
-  const type = document.getElementById('screenType').value;
-  const senderKey = document.getElementById('senderCard').value;
-
-  if (!w_m || !h_m || !pitch || pitch <= 0) {
-    document.getElementById('resDisplay').textContent = '请输入参数';
-    return;
-  }
-
-  const w_mm = w_m * 1000;
-  const h_mm = h_m * 1000;
-
-  // 分辨率
-  const resW = Math.round(w_mm / pitch);
-  const resH = Math.round(h_mm / pitch);
-  const totalPx = resW * resH;
-
-  document.getElementById('resDisplay').textContent = resW.toLocaleString() + ' × ' + resH.toLocaleString();
-  document.getElementById('totalPixels').textContent = formatNum(totalPx) + ' 像素';
-
-  // 宽高比
-  const g = gcd(resW, resH);
-  const ratioW = resW / g;
-  const ratioH = resH / g;
-  document.getElementById('aspectRatio').textContent = ratioW + ':' + ratioH;
-
-  // 发送卡
-  const capacity = senderCapacities[senderKey] || 2300000;
-  const senderN = Math.max(1, Math.ceil(totalPx / capacity));
-  document.getElementById('senderCount').textContent = senderN + ' 张';
-  if (senderN > 1) {
-    document.getElementById('senderCount').style.color = '#ffab40';
-  } else {
-    document.getElementById('senderCount').style.color = '#00e676';
-  }
-
-  // 模组
-  const modCols = Math.ceil(w_mm / modW);
-  const modRows = Math.ceil(h_mm / modH);
-  const totalMods = modCols * modRows;
-  const realW = modCols * modW;
-  const realH = modRows * modH;
-
-  document.getElementById('moduleCount').textContent = totalMods + ' 个（' + modCols + '×' + modRows + '）';
-  document.getElementById('receiverCount').textContent = totalMods + ' 张（按每模组1张）';
-
-  // 视频格式推荐 — 按像素总数最接近的标准分辨率
-  let bestVideo = videoResolutions[0];
-  let bestDiff = Infinity;
-  for (const v of videoResolutions) {
-    const diff = Math.abs(v.w - resW) + Math.abs(v.h - resH);
-    if (diff < bestDiff) { bestDiff = diff; bestVideo = v; }
-  }
-  document.getElementById('videoFormat').textContent = bestVideo.label;
-  if (bestDiff > resW * 0.1) {
-    document.getElementById('videoFormat').style.color = '#ffab40';
-    document.getElementById('resolutionWarning').style.display = 'block';
-    document.getElementById('resolutionWarning').textContent = '⚠️ 屏幕分辨率与标准视频格式差异较大，建议自定义视频画布为 ' + resW + '×' + resH;
-  } else {
-    document.getElementById('videoFormat').style.color = '#00e676';
-    document.getElementById('resolutionWarning').style.display = 'none';
-  }
-
-  // 功耗估算
-  const area = (realW * realH) / 1000000; // m²
-  let avgPowerPerM2, maxPowerPerM2;
-  if (type === 'outdoor') {
-    avgPowerPerM2 = 500;
-    maxPowerPerM2 = 1200;
-  } else {
-    avgPowerPerM2 = 250;
-    maxPowerPerM2 = 700;
-  }
-  const avgPower = area * avgPowerPerM2;
-  const maxPower = area * maxPowerPerM2;
-
-  document.getElementById('powerEst').textContent = '约 ' + (avgPower/1000).toFixed(1) + ' kW（平均）';
-  document.getElementById('detailPower').textContent = (avgPower/1000).toFixed(2) + ' kW（' + area.toFixed(2) + ' m² × ' + avgPowerPerM2 + ' W/m²）';
-  document.getElementById('detailMaxPower').textContent = (maxPower/1000).toFixed(2) + ' kW（全白峰值）';
-
-  // 详细参数
-  document.getElementById('detailArea').textContent = area.toFixed(2) + ' m²';
-  document.getElementById('detailWpx').textContent = resW.toLocaleString() + ' px';
-  document.getElementById('detailHpx').textContent = resH.toLocaleString() + ' px';
-  document.getElementById('detailModCols').textContent = modCols + ' 列';
-  document.getElementById('detailModRows').textContent = modRows + ' 行';
-  document.getElementById('detailRealW').textContent = (realW/1000).toFixed(3) + ' m（' + realW.toFixed(0) + ' mm）';
-  document.getElementById('detailRealH').textContent = (realH/1000).toFixed(3) + ' m（' + realH.toFixed(0) + ' mm）';
-  document.getElementById('detailVideo').textContent = bestVideo.label;
-
-  // 保存到 localStorage
-  saveSettings();
-}
-
-// 数字格式化
-function formatNum(n) {
-  if (n >= 100000000) return (n/100000000).toFixed(2) + ' 亿';
-  if (n >= 10000) return (n/10000).toFixed(1) + ' 万';
-  return n.toLocaleString();
-}
-
-// 预设
-function setPreset(w, h, p) {
-  document.getElementById('width').value = w;
-  document.getElementById('height').value = h;
-  document.getElementById('pitch').value = p;
-  document.getElementById('customPitch').value = p;
-  calc();
-}
-
-// 保存/读取设置
-function saveSettings() {
-  const s = {
-    w: document.getElementById('width').value,
-    h: document.getElementById('height').value,
-    pitch: document.getElementById('pitch').value,
-    cp: document.getElementById('customPitch').value,
-    mw: document.getElementById('modW').value,
-    mh: document.getElementById('modH').value,
-    type: document.getElementById('screenType').value,
-    sender: document.getElementById('senderCard').value,
+  var senderProfiles = {
+    mctrl660: { capacity: 2300000, ports: 4 },
+    mctrl4k: { capacity: 8294400, ports: 16 },
+    ts852: { capacity: 2300000, ports: 4 },
+    s6: { capacity: 2300000, ports: 6 }
   };
-  localStorage.setItem('led_calc_settings', JSON.stringify(s));
-}
 
-function loadSettings() {
-  try {
-    const s = JSON.parse(localStorage.getItem('led_calc_settings'));
+  var videoResolutions = [
+    { w: 7680, h: 4320, label: "8K 7680×4320" },
+    { w: 4096, h: 2160, label: "DCI 4K 4096×2160" },
+    { w: 3840, h: 2160, label: "4K UHD 3840×2160" },
+    { w: 2560, h: 1440, label: "2K QHD 2560×1440" },
+    { w: 2048, h: 1080, label: "DCI 2K 2048×1080" },
+    { w: 1920, h: 1080, label: "Full HD 1920×1080" },
+    { w: 1600, h: 900, label: "HD+ 1600×900" },
+    { w: 1366, h: 768, label: "HD 1366×768" },
+    { w: 1280, h: 720, label: "720p 1280×720" },
+    { w: 1024, h: 576, label: "576p 1024×576" }
+  ];
+
+  var inputIds = [
+    "width", "height", "pitch", "customPitch", "modW", "modH", "screenType",
+    "reservePercent", "receiverModel", "rxCols", "rxRows", "maxCardsPerPort",
+    "senderCard", "senderCapacity", "senderPorts", "portCapacity", "psuModel",
+    "psuWatt", "psuOutputs", "psuUsage", "mainCableLength", "patchCableLength",
+    "backupNetwork", "moduleCableType", "projectName", "diagramType"
+  ];
+
+  var defaults = {
+    width: "5.12", height: "2.88", pitch: "2.5", customPitch: "2.5",
+    modW: "320", modH: "160", screenType: "indoor", reservePercent: "10",
+    receiverModel: "诺瓦 MRV416（示例）", rxCols: "4", rxRows: "3",
+    maxCardsPerPort: "20", senderCard: "mctrl660", senderCapacity: "2300000",
+    senderPorts: "4", portCapacity: "650000", psuModel: "5V 40A 200W",
+    psuWatt: "200", psuOutputs: "6", psuUsage: "80", mainCableLength: "30",
+    patchCableLength: "0.5", backupNetwork: true, moduleCableType: "16P 模组排线",
+    projectName: "LED显示屏项目", diagramType: "topology"
+  };
+
+  var currentState = null;
+
+  function el(id) { return document.getElementById(id); }
+  function numberValue(id, fallback) {
+    var value = parseFloat(el(id).value);
+    return Number.isFinite(value) ? value : fallback;
+  }
+  function integerValue(id, fallback) {
+    var value = parseInt(el(id).value, 10);
+    return Number.isFinite(value) ? value : fallback;
+  }
+  function positive(value, fallback) { return value > 0 ? value : fallback; }
+  function ceilReserve(value, ratio) { return Math.ceil(value * (1 + ratio)); }
+  function formatInteger(value) { return Math.round(value).toLocaleString("zh-CN"); }
+  function formatNumber(value, digits) { return Number(value).toLocaleString("zh-CN", { maximumFractionDigits: digits, minimumFractionDigits: digits }); }
+  function formatPixels(value) {
+    if (value >= 100000000) return (value / 100000000).toFixed(2) + " 亿";
+    if (value >= 10000) return (value / 10000).toFixed(1) + " 万";
+    return formatInteger(value);
+  }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+  }
+  function escapeXml(value) { return escapeHtml(value); }
+  function safeName(value) {
+    var name = String(value || "LED显示屏项目").trim().replace(/[\\/:*?"<>|]+/g, "_");
+    return name || "LED显示屏项目";
+  }
+
+  function getPitch() {
+    var selected = el("pitch").value;
+    return positive(selected ? parseFloat(selected) : numberValue("customPitch", 2.5), 2.5);
+  }
+
+  function recommendVideo(resW, resH) {
+    var aspect = resW / resH;
+    var best = videoResolutions[0];
+    var bestScore = Infinity;
+    videoResolutions.forEach(function (video) {
+      var sizeScore = Math.abs(Math.log(resW / video.w)) + Math.abs(Math.log(resH / video.h));
+      var aspectScore = Math.abs(aspect - video.w / video.h) * 2;
+      var score = sizeScore + aspectScore;
+      if (score < bestScore) {
+        bestScore = score;
+        best = video;
+      }
+    });
+    return best;
+  }
+
+  function calculate() {
+    var targetW = positive(numberValue("width", 5.12), 5.12);
+    var targetH = positive(numberValue("height", 2.88), 2.88);
+    var pitch = getPitch();
+    var modW = positive(numberValue("modW", 320), 320);
+    var modH = positive(numberValue("modH", 160), 160);
+    var reserveRatio = Math.max(0, numberValue("reservePercent", 10)) / 100;
+    var rxCols = Math.max(1, integerValue("rxCols", 4));
+    var rxRows = Math.max(1, integerValue("rxRows", 3));
+    var maxCardsPerPort = Math.max(1, integerValue("maxCardsPerPort", 20));
+    var senderCapacity = positive(numberValue("senderCapacity", 2300000), 2300000);
+    var senderPorts = Math.max(1, integerValue("senderPorts", 4));
+    var portCapacity = positive(numberValue("portCapacity", 650000), 650000);
+    var psuWatt = positive(numberValue("psuWatt", 200), 200);
+    var psuOutputs = Math.max(1, integerValue("psuOutputs", 6));
+    var psuUsage = Math.min(100, Math.max(1, numberValue("psuUsage", 80))) / 100;
+    var mainCableLength = Math.max(0, numberValue("mainCableLength", 30));
+    var patchCableLength = Math.max(0, numberValue("patchCableLength", 0.5));
+    var backupNetwork = el("backupNetwork").checked;
+
+    var targetWmm = targetW * 1000;
+    var targetHmm = targetH * 1000;
+    var moduleCols = Math.max(1, Math.ceil(targetWmm / modW - 1e-9));
+    var moduleRows = Math.max(1, Math.ceil(targetHmm / modH - 1e-9));
+    var moduleCount = moduleCols * moduleRows;
+    var realWmm = moduleCols * modW;
+    var realHmm = moduleRows * modH;
+    var realArea = realWmm * realHmm / 1000000;
+
+    var exactModulePxW = modW / pitch;
+    var exactModulePxH = modH / pitch;
+    var modulePxW = Math.max(1, Math.round(exactModulePxW));
+    var modulePxH = Math.max(1, Math.round(exactModulePxH));
+    var resW = moduleCols * modulePxW;
+    var resH = moduleRows * modulePxH;
+    var totalPixels = resW * resH;
+
+    var receiverGridCols = Math.ceil(moduleCols / rxCols);
+    var receiverGridRows = Math.ceil(moduleRows / rxRows);
+    var receiverCount = receiverGridCols * receiverGridRows;
+
+    var portsByPixels = Math.ceil(totalPixels / portCapacity);
+    var portsByCards = Math.ceil(receiverCount / maxCardsPerPort);
+    var usedPorts = Math.max(1, portsByPixels, portsByCards);
+    var senderByPixels = Math.ceil(totalPixels / senderCapacity);
+    var senderByPorts = Math.ceil(usedPorts / senderPorts);
+    var senderCount = Math.max(1, senderByPixels, senderByPorts);
+
+    var mainNetworkWorking = usedPorts;
+    var mainNetworkBackup = backupNetwork ? usedPorts : 0;
+    var internalNetworkWorking = Math.max(0, receiverCount - usedPorts);
+    var mainNetworkInstall = mainNetworkWorking + mainNetworkBackup;
+    var mainNetworkPurchase = ceilReserve(mainNetworkInstall, reserveRatio);
+    var internalNetworkPurchase = ceilReserve(internalNetworkWorking, reserveRatio);
+    var networkPurchase = mainNetworkPurchase + internalNetworkPurchase;
+    var networkMetersInstall = mainNetworkInstall * mainCableLength + internalNetworkWorking * patchCableLength;
+    var networkMetersPurchase = Math.ceil(networkMetersInstall * (1 + reserveRatio));
+
+    var moduleCableWorking = moduleCount;
+    var moduleCablePurchase = ceilReserve(moduleCableWorking, reserveRatio);
+    var modulePowerLines = moduleCount;
+    var receiverPowerLines = receiverCount;
+    var powerCableWorking = modulePowerLines + receiverPowerLines;
+    var modulePowerPurchase = ceilReserve(modulePowerLines, reserveRatio);
+    var receiverPowerPurchase = ceilReserve(receiverPowerLines, reserveRatio);
+    var powerCablePurchase = modulePowerPurchase + receiverPowerPurchase;
+
+    var indoor = el("screenType").value === "indoor";
+    var avgPowerRate = indoor ? 250 : 500;
+    var maxPowerRate = indoor ? 700 : 1200;
+    var avgPower = realArea * avgPowerRate;
+    var maxPower = realArea * maxPowerRate;
+    var usablePsuPower = psuWatt * psuUsage;
+    var psuByOutputs = Math.ceil(powerCableWorking / psuOutputs);
+    var psuByPower = Math.ceil(maxPower / usablePsuPower);
+    var psuCount = Math.max(1, psuByOutputs, psuByPower);
+    var psuPurchase = ceilReserve(psuCount, reserveRatio);
+
+    var video = recommendVideo(resW, resH);
+    var warnings = [];
+    if (Math.abs(exactModulePxW - modulePxW) > 0.001 || Math.abs(exactModulePxH - modulePxH) > 0.001) {
+      warnings.push("模组尺寸不能被点间距整除，当前按 " + modulePxW + "×" + modulePxH + " 像素/模组取整，请核对真实模组分辨率。");
+    }
+    if (Math.abs(realWmm - targetWmm) > 0.5 || Math.abs(realHmm - targetHmm) > 0.5) {
+      warnings.push("目标尺寸不是整模组尺寸，已调整为 " + (realWmm / 1000).toFixed(3) + "×" + (realHmm / 1000).toFixed(3) + " m。");
+    }
+    if (senderCount > 1) {
+      warnings.push("当前方案需要 " + senderCount + " 台发送设备，请规划多机同步、拼接或备份方式。");
+    }
+    if (usedPorts > receiverCount) {
+      warnings.push("像素带载需要 " + usedPorts + " 个网口，但当前只有 " + receiverCount + " 张接收卡，单卡带载区域过大，请缩小每卡带载模组数。");
+    }
+    if (psuByPower > psuByOutputs) {
+      warnings.push("电源数量由最大功耗约束决定（" + psuByPower + " 台），高于按输出路数计算的 " + psuByOutputs + " 台。");
+    } else if (psuByOutputs > psuByPower) {
+      warnings.push("电源数量由 DC 输出路数约束决定（" + psuByOutputs + " 台），高于按功率计算的 " + psuByPower + " 台。");
+    }
+
+    var state = {
+      projectName: el("projectName").value.trim() || "LED显示屏项目",
+      targetW: targetW, targetH: targetH, pitch: pitch, modW: modW, modH: modH,
+      moduleCols: moduleCols, moduleRows: moduleRows, moduleCount: moduleCount,
+      realWmm: realWmm, realHmm: realHmm, realArea: realArea,
+      modulePxW: modulePxW, modulePxH: modulePxH, resW: resW, resH: resH,
+      totalPixels: totalPixels, receiverGridCols: receiverGridCols,
+      receiverGridRows: receiverGridRows, receiverCount: receiverCount,
+      rxCols: rxCols, rxRows: rxRows, maxCardsPerPort: maxCardsPerPort,
+      senderCount: senderCount, senderPorts: senderPorts, senderCapacity: senderCapacity,
+      portCapacity: portCapacity, portsByPixels: portsByPixels, portsByCards: portsByCards,
+      usedPorts: usedPorts, mainNetworkWorking: mainNetworkWorking,
+      mainNetworkBackup: mainNetworkBackup, internalNetworkWorking: internalNetworkWorking,
+      mainNetworkInstall: mainNetworkInstall, mainNetworkPurchase: mainNetworkPurchase,
+      internalNetworkPurchase: internalNetworkPurchase, networkPurchase: networkPurchase,
+      networkMetersInstall: networkMetersInstall, networkMetersPurchase: networkMetersPurchase,
+      mainCableLength: mainCableLength, patchCableLength: patchCableLength,
+      moduleCableWorking: moduleCableWorking, moduleCablePurchase: moduleCablePurchase,
+      modulePowerLines: modulePowerLines, receiverPowerLines: receiverPowerLines,
+      modulePowerPurchase: modulePowerPurchase, receiverPowerPurchase: receiverPowerPurchase,
+      powerCableWorking: powerCableWorking, powerCablePurchase: powerCablePurchase,
+      avgPowerRate: avgPowerRate, maxPowerRate: maxPowerRate, avgPower: avgPower,
+      maxPower: maxPower, psuWatt: psuWatt, psuOutputs: psuOutputs,
+      psuUsage: psuUsage, usablePsuPower: usablePsuPower,
+      psuByOutputs: psuByOutputs, psuByPower: psuByPower,
+      psuCount: psuCount, psuPurchase: psuPurchase, reserveRatio: reserveRatio,
+      receiverModel: el("receiverModel").value.trim() || "接收卡",
+      senderLabel: el("senderCard").options[el("senderCard").selectedIndex].text,
+      psuModel: el("psuModel").value.trim() || "5V 电源",
+      moduleCableType: el("moduleCableType").value.trim() || "模组排线",
+      video: video, warnings: warnings
+    };
+
+    state.bom = buildBom(state);
+    currentState = state;
+    renderResults(state);
+    renderDetails(state);
+    renderBom(state);
+    renderDiagram(state, el("diagramType").value);
+    saveSettings();
+  }
+
+  function buildBom(s) {
+    return [
+      { category: "屏体", item: "LED 模组", spec: "P" + s.pitch + "，" + s.modW + "×" + s.modH + " mm，" + s.modulePxW + "×" + s.modulePxH + " px", need: s.moduleCount, buy: ceilReserve(s.moduleCount, s.reserveRatio), unit: "张", basis: s.moduleCols + " 列 × " + s.moduleRows + " 行" },
+      { category: "控制", item: "接收卡", spec: s.receiverModel, need: s.receiverCount, buy: ceilReserve(s.receiverCount, s.reserveRatio), unit: "张", basis: s.receiverGridCols + " × " + s.receiverGridRows + " 个带载分区" },
+      { category: "控制", item: "发送设备", spec: s.senderLabel, need: s.senderCount, buy: s.senderCount, unit: "台", basis: "像素与网口双重校核，不自动增加备机" },
+      { category: "供电", item: "5V 开关电源", spec: s.psuModel, need: s.psuCount, buy: s.psuPurchase, unit: "台", basis: "输出路数需 " + s.psuByOutputs + " 台；功率需 " + s.psuByPower + " 台" },
+      { category: "信号线", item: "主网线", spec: "平均 " + s.mainCableLength + " m/根，含 " + s.mainNetworkBackup + " 根备份", need: s.mainNetworkInstall, buy: s.mainNetworkPurchase, unit: "根", basis: s.usedPorts + " 个使用网口 + 主链路备份" },
+      { category: "信号线", item: "屏内短网线", spec: "平均 " + s.patchCableLength + " m/根", need: s.internalNetworkWorking, buy: s.internalNetworkPurchase, unit: "根", basis: "接收卡串联段数 = 接收卡 - 网口链路" },
+      { category: "信号线", item: "模组连接线", spec: s.moduleCableType, need: s.moduleCableWorking, buy: s.moduleCablePurchase, unit: "条", basis: "每张模组 1 条" },
+      { category: "5V 线", item: "模组 5V 电源线", spec: "按模组接口选线径与端子", need: s.modulePowerLines, buy: s.modulePowerPurchase, unit: "条", basis: "每张模组 1 路" },
+      { category: "5V 线", item: "接收卡 5V 电源线", spec: "按接收卡接口选择端子", need: s.receiverPowerLines, buy: s.receiverPowerPurchase, unit: "条", basis: "每张接收卡 1 路" }
+    ];
+  }
+
+  function renderResults(s) {
+    el("resDisplay").textContent = formatInteger(s.resW) + " × " + formatInteger(s.resH);
+    el("realSize").textContent = (s.realWmm / 1000).toFixed(3) + " × " + (s.realHmm / 1000).toFixed(3) + " m";
+    el("totalPixels").textContent = formatPixels(s.totalPixels);
+    el("moduleCount").textContent = formatInteger(s.moduleCount) + " 张";
+    el("receiverCount").textContent = formatInteger(s.receiverCount) + " 张";
+    el("senderCount").textContent = s.senderCount + " 台 / " + s.usedPorts + " 口";
+    el("psuCount").textContent = s.psuCount + " 台（备 " + s.psuPurchase + "）";
+    el("networkCableCount").textContent = s.networkPurchase + " 根 / 约 " + s.networkMetersPurchase + " m";
+    el("moduleCableCount").textContent = s.moduleCablePurchase + " 条";
+    el("powerCableCount").textContent = s.powerCablePurchase + " 条";
+    el("powerEst").textContent = (s.avgPower / 1000).toFixed(1) + " / " + (s.maxPower / 1000).toFixed(1) + " kW";
+    el("videoFormat").textContent = s.video.label;
+
+    var warning = el("warningBox");
+    if (s.warnings.length) {
+      warning.style.display = "block";
+      warning.innerHTML = "<strong>请注意：</strong><br>" + s.warnings.map(escapeHtml).join("<br>");
+    } else {
+      warning.style.display = "none";
+      warning.innerHTML = "";
+    }
+  }
+
+  function renderDetails(s) {
+    var rows = [
+      ["目标尺寸", s.targetW.toFixed(3) + " × " + s.targetH.toFixed(3) + " m", "用户输入尺寸"],
+      ["实际施工尺寸", (s.realWmm / 1000).toFixed(3) + " × " + (s.realHmm / 1000).toFixed(3) + " m", "整模组向上取整"],
+      ["屏幕面积", s.realArea.toFixed(2) + " m²", "按实际施工尺寸"],
+      ["单模组分辨率", s.modulePxW + " × " + s.modulePxH + " px", "模组尺寸 ÷ 点间距"],
+      ["屏幕分辨率", formatInteger(s.resW) + " × " + formatInteger(s.resH) + " px", "模组像素 × 模组行列"],
+      ["模组排布", s.moduleCols + " 列 × " + s.moduleRows + " 行 = " + s.moduleCount + " 张", "整模组排布"],
+      ["接收卡排布", s.receiverGridCols + " 列 × " + s.receiverGridRows + " 行 = " + s.receiverCount + " 张", "每卡 " + s.rxCols + "×" + s.rxRows + " 张模组"],
+      ["网口带载", s.usedPorts + " 口", "像素需 " + s.portsByPixels + " 口；接收卡串联需 " + s.portsByCards + " 口"],
+      ["主网线", s.mainNetworkInstall + " 根（工作 " + s.mainNetworkWorking + " + 备份 " + s.mainNetworkBackup + "）", "建议采购 " + s.mainNetworkPurchase + " 根"],
+      ["屏内短网线", s.internalNetworkWorking + " 根", "建议采购 " + s.internalNetworkPurchase + " 根"],
+      ["网线长度估算", "安装约 " + s.networkMetersInstall.toFixed(1) + " m", "含余量建议约 " + s.networkMetersPurchase + " m"],
+      ["模组连接线", s.moduleCableWorking + " 条", "含余量建议采购 " + s.moduleCablePurchase + " 条"],
+      ["5V 电源线", s.powerCableWorking + " 条", "模组 " + s.modulePowerLines + " + 接收卡 " + s.receiverPowerLines + "；建议采购 " + s.powerCablePurchase],
+      ["5V 电源数量", s.psuCount + " 台", "按端口 " + s.psuByOutputs + " 台；按 " + Math.round(s.psuUsage * 100) + "% 功率使用率 " + s.psuByPower + " 台"],
+      ["平均 / 最大功耗", (s.avgPower / 1000).toFixed(2) + " / " + (s.maxPower / 1000).toFixed(2) + " kW", s.avgPowerRate + " / " + s.maxPowerRate + " W/m² 估算"],
+      ["推荐视频画布", s.video.label, "最接近当前分辨率与宽高比的标准格式"]
+    ];
+    el("detailBody").innerHTML = rows.map(function (row) {
+      return "<tr><td>" + escapeHtml(row[0]) + "</td><td class=\"qty\">" + escapeHtml(row[1]) + "</td><td class=\"secondary\">" + escapeHtml(row[2]) + "</td></tr>";
+    }).join("");
+  }
+
+  function renderBom(s) {
+    el("bomBody").innerHTML = s.bom.map(function (item) {
+      return "<tr><td>" + escapeHtml(item.category) + "</td><td>" + escapeHtml(item.item) + "</td><td class=\"secondary\">" + escapeHtml(item.spec) + "</td><td class=\"qty\">" + item.need + "</td><td class=\"qty\">" + item.buy + "</td><td>" + escapeHtml(item.unit) + "</td><td class=\"secondary\">" + escapeHtml(item.basis) + "</td></tr>";
+    }).join("");
+  }
+
+  function svgHeader(width, height, title) {
+    return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + width + " " + height + "\" role=\"img\" aria-label=\"" + escapeXml(title) + "\">" +
+      "<defs><marker id=\"arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#27d7e8\"/></marker>" +
+      "<style>.t{font-family:'Microsoft YaHei',sans-serif;fill:#dce9ed}.muted{fill:#8ba0ab}.title{font-size:26px;font-weight:700;fill:#35e58b}.sub{font-size:15px;fill:#8ba0ab}.box{fill:#10232e;stroke:#355363;stroke-width:2}.cyan{fill:#123440;stroke:#27d7e8}.green{fill:#102c21;stroke:#35e58b}.amber{fill:#332616;stroke:#ffb74d}.purple{fill:#261f38;stroke:#b18cff}.line{stroke:#27d7e8;stroke-width:3;fill:none;marker-end:url(#arrow)}.thin{stroke:#5ca9ff;stroke-width:2;fill:none}.label{font-size:16px;font-weight:700}.small{font-size:13px}.tiny{font-size:10px}</style></defs>" +
+      "<rect width=\"100%\" height=\"100%\" fill=\"#07121a\"/><text x=\"44\" y=\"46\" class=\"t title\">" + escapeXml(title) + "</text>";
+  }
+
+  function topologySvg(s) {
+    var width = 1200;
+    var displayedPorts = Math.min(s.usedPorts, 12);
+    var rows = Math.ceil(displayedPorts / 4);
+    var height = 250 + rows * 150;
+    var out = [svgHeader(width, height, "控制系统与网线拓扑图")];
+    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml(s.projectName + "｜" + s.resW + "×" + s.resH + " px｜" + s.senderCount + " 台发送设备｜" + s.usedPorts + " 个使用网口") + "</text>");
+    out.push("<rect x=\"44\" y=\"105\" width=\"300\" height=\"92\" rx=\"12\" class=\"box cyan\"/>");
+    out.push("<text x=\"64\" y=\"137\" class=\"t label\">视频源 / 处理器</text><text x=\"64\" y=\"166\" class=\"t small muted\">" + escapeXml(s.video.label) + "</text>");
+    out.push("<path d=\"M344 151 H420\" class=\"line\"/>");
+    out.push("<rect x=\"420\" y=\"96\" width=\"330\" height=\"110\" rx=\"12\" class=\"box green\"/>");
+    out.push("<text x=\"440\" y=\"130\" class=\"t label\">" + escapeXml(s.senderLabel) + "</text>");
+    out.push("<text x=\"440\" y=\"158\" class=\"t small\">数量：" + s.senderCount + " 台　单台网口：" + s.senderPorts + "</text>");
+    out.push("<text x=\"440\" y=\"183\" class=\"t small muted\">单口像素上限：" + formatInteger(s.portCapacity) + "</text>");
+    out.push("<path d=\"M750 151 H832\" class=\"line\"/>");
+    out.push("<rect x=\"832\" y=\"105\" width=\"320\" height=\"92\" rx=\"12\" class=\"box amber\"/>");
+    out.push("<text x=\"852\" y=\"137\" class=\"t label\">屏体接收系统</text>");
+    out.push("<text x=\"852\" y=\"166\" class=\"t small\">接收卡 " + s.receiverCount + " 张｜模组 " + s.moduleCount + " 张</text>");
+
+    var baseY = 245;
+    for (var i = 0; i < displayedPorts; i++) {
+      var col = i % 4;
+      var row = Math.floor(i / 4);
+      var x = 44 + col * 285;
+      var y = baseY + row * 150;
+      var cards = Math.floor(s.receiverCount / s.usedPorts) + (i < s.receiverCount % s.usedPorts ? 1 : 0);
+      out.push("<rect x=\"" + x + "\" y=\"" + y + "\" width=\"250\" height=\"104\" rx=\"10\" class=\"box\"/>");
+      out.push("<circle cx=\"" + (x + 24) + "\" cy=\"" + (y + 27) + "\" r=\"9\" fill=\"#27d7e8\"/>");
+      out.push("<text x=\"" + (x + 43) + "\" y=\"" + (y + 33) + "\" class=\"t label\">网口链路 " + (i + 1) + "</text>");
+      out.push("<text x=\"" + (x + 20) + "\" y=\"" + (y + 62) + "\" class=\"t small\">主网线 1 根 → 接收卡约 " + cards + " 张</text>");
+      out.push("<text x=\"" + (x + 20) + "\" y=\"" + (y + 86) + "\" class=\"t small muted\">卡间短网线约 " + Math.max(0, cards - 1) + " 根</text>");
+    }
+    if (s.usedPorts > displayedPorts) {
+      out.push("<text x=\"44\" y=\"" + (height - 30) + "\" class=\"t small\" fill=\"#ffb74d\">图中显示前 " + displayedPorts + " 条链路，其余 " + (s.usedPorts - displayedPorts) + " 条链路按同一规则连接。</text>");
+    } else {
+      out.push("<text x=\"44\" y=\"" + (height - 30) + "\" class=\"t small muted\">主网线安装 " + s.mainNetworkInstall + " 根（含备份），屏内短网线 " + s.internalNetworkWorking + " 根，建议采购合计 " + s.networkPurchase + " 根。</text>");
+    }
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function layoutSvg(s) {
+    var width = 1200;
+    var height = 760;
+    var x0 = 70, y0 = 120, gridW = 1060, gridH = 520;
+    var displayCols = Math.min(s.moduleCols, 48);
+    var displayRows = Math.min(s.moduleRows, 28);
+    var cellW = gridW / displayCols;
+    var cellH = gridH / displayRows;
+    var out = [svgHeader(width, height, "模组与接收卡分区图")];
+    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml("实际排布 " + s.moduleCols + " 列 × " + s.moduleRows + " 行｜接收卡分区 " + s.receiverGridCols + " × " + s.receiverGridRows + "｜每卡最多 " + s.rxCols + "×" + s.rxRows + " 模组") + "</text>");
+
+    for (var r = 0; r < displayRows; r++) {
+      for (var c = 0; c < displayCols; c++) {
+        var x = x0 + c * cellW;
+        var y = y0 + r * cellH;
+        var fill = (c + r) % 2 ? "#102631" : "#0d2029";
+        out.push("<rect x=\"" + x.toFixed(2) + "\" y=\"" + y.toFixed(2) + "\" width=\"" + cellW.toFixed(2) + "\" height=\"" + cellH.toFixed(2) + "\" fill=\"" + fill + "\" stroke=\"#294553\" stroke-width=\"0.8\"/>");
+        if (cellW > 27 && cellH > 20) {
+          out.push("<text x=\"" + (x + cellW / 2).toFixed(2) + "\" y=\"" + (y + cellH / 2 + 4).toFixed(2) + "\" text-anchor=\"middle\" class=\"t tiny\">M" + (r * s.moduleCols + c + 1) + "</text>");
+        }
+      }
+    }
+
+    var visibleReceiverCols = Math.ceil(displayCols / s.rxCols);
+    var visibleReceiverRows = Math.ceil(displayRows / s.rxRows);
+    for (var rr = 0; rr < visibleReceiverRows; rr++) {
+      for (var rc = 0; rc < visibleReceiverCols; rc++) {
+        var bx = x0 + rc * s.rxCols * cellW;
+        var by = y0 + rr * s.rxRows * cellH;
+        var bw = Math.min(s.rxCols, displayCols - rc * s.rxCols) * cellW;
+        var bh = Math.min(s.rxRows, displayRows - rr * s.rxRows) * cellH;
+        var receiverIndex = rr * s.receiverGridCols + rc + 1;
+        out.push("<rect x=\"" + bx.toFixed(2) + "\" y=\"" + by.toFixed(2) + "\" width=\"" + bw.toFixed(2) + "\" height=\"" + bh.toFixed(2) + "\" fill=\"none\" stroke=\"#b18cff\" stroke-width=\"2.4\"/>");
+        if (bw > 55 && bh > 34) {
+          out.push("<rect x=\"" + (bx + 6).toFixed(2) + "\" y=\"" + (by + 6).toFixed(2) + "\" width=\"50\" height=\"20\" rx=\"5\" fill=\"#b18cff\"/>");
+          out.push("<text x=\"" + (bx + 31).toFixed(2) + "\" y=\"" + (by + 20).toFixed(2) + "\" text-anchor=\"middle\" fill=\"#0b1220\" font-family=\"Consolas\" font-size=\"10\" font-weight=\"700\">RC" + receiverIndex + "</text>");
+        }
+      }
+    }
+
+    out.push("<rect x=\"70\" y=\"674\" width=\"24\" height=\"18\" fill=\"#102631\" stroke=\"#294553\"/><text x=\"104\" y=\"688\" class=\"t small\">LED 模组（每张 1 条排线 + 1 条 5V 线）</text>");
+    out.push("<rect x=\"430\" y=\"674\" width=\"24\" height=\"18\" fill=\"none\" stroke=\"#b18cff\" stroke-width=\"2.4\"/><text x=\"464\" y=\"688\" class=\"t small\">接收卡带载分区</text>");
+    out.push("<text x=\"70\" y=\"724\" class=\"t small muted\">模组排线需用 " + s.moduleCableWorking + " 条，建议采购 " + s.moduleCablePurchase + " 条；紫色区域边界代表一张接收卡的计划带载范围。</text>");
+    if (displayCols < s.moduleCols || displayRows < s.moduleRows) {
+      out.push("<text x=\"70\" y=\"748\" class=\"t small\" fill=\"#ffb74d\">屏体过大，图中仅绘制左上角 " + displayCols + "×" + displayRows + " 张模组作为分区示意，BOM 仍按完整屏体计算。</text>");
+    }
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function powerSvg(s) {
+    var width = 1200;
+    var height = 690;
+    var out = [svgHeader(width, height, "电源与 5V 线分配图")];
+    out.push("<text x=\"44\" y=\"74\" class=\"t sub\">" + escapeXml(s.psuModel + "｜额定 " + s.psuWatt + " W｜建议按 " + Math.round(s.psuUsage * 100) + "% 使用｜DC 输出 " + s.psuOutputs + " 路/台") + "</text>");
+
+    out.push("<rect x=\"55\" y=\"145\" width=\"230\" height=\"116\" rx=\"13\" class=\"box cyan\"/>");
+    out.push("<text x=\"78\" y=\"181\" class=\"t label\">AC 配电输入</text>");
+    out.push("<text x=\"78\" y=\"211\" class=\"t small\">最大功耗约 " + (s.maxPower / 1000).toFixed(2) + " kW</text>");
+    out.push("<text x=\"78\" y=\"237\" class=\"t small muted\">需由专业电工设计回路</text>");
+    out.push("<path d=\"M285 203 H392\" class=\"line\"/>");
+
+    out.push("<rect x=\"392\" y=\"118\" width=\"360\" height=\"170\" rx=\"13\" class=\"box amber\"/>");
+    out.push("<text x=\"416\" y=\"155\" class=\"t label\">5V 开关电源组 × " + s.psuCount + " 台</text>");
+    out.push("<text x=\"416\" y=\"187\" class=\"t small\">按输出路数：至少 " + s.psuByOutputs + " 台</text>");
+    out.push("<text x=\"416\" y=\"216\" class=\"t small\">按最大功耗：" + s.psuByPower + " 台</text>");
+    out.push("<text x=\"416\" y=\"245\" class=\"t small muted\">建议采购（含备品）：" + s.psuPurchase + " 台</text>");
+    out.push("<path d=\"M752 169 H854\" class=\"line\"/><path d=\"M752 238 H854\" class=\"line\"/>");
+
+    out.push("<rect x=\"854\" y=\"116\" width=\"292\" height=\"106\" rx=\"13\" class=\"box green\"/>");
+    out.push("<text x=\"878\" y=\"151\" class=\"t label\">LED 模组 × " + s.moduleCount + "</text>");
+    out.push("<text x=\"878\" y=\"181\" class=\"t small\">5V 线需用 " + s.modulePowerLines + " 条</text>");
+    out.push("<rect x=\"854\" y=\"242\" width=\"292\" height=\"106\" rx=\"13\" class=\"box purple\"/>");
+    out.push("<text x=\"878\" y=\"277\" class=\"t label\">接收卡 × " + s.receiverCount + "</text>");
+    out.push("<text x=\"878\" y=\"307\" class=\"t small\">5V 线需用 " + s.receiverPowerLines + " 条</text>");
+
+    var y = 395;
+    out.push("<text x=\"55\" y=\"" + y + "\" class=\"t label\">代表性单台电源接法</text>");
+    out.push("<rect x=\"55\" y=\"" + (y + 30) + "\" width=\"280\" height=\"170\" rx=\"12\" class=\"box amber\"/>");
+    out.push("<text x=\"78\" y=\"" + (y + 66) + "\" class=\"t label\">5V PSU</text>");
+    out.push("<text x=\"78\" y=\"" + (y + 94) + "\" class=\"t small\">V+ / V- 输出端</text>");
+    out.push("<text x=\"78\" y=\"" + (y + 124) + "\" class=\"t small muted\">每路独立核对线径、端子与电流</text>");
+
+    var representative = Math.min(s.psuOutputs, 6);
+    for (var i = 0; i < representative; i++) {
+      var ly = y + 47 + i * 23;
+      out.push("<circle cx=\"318\" cy=\"" + ly + "\" r=\"5\" fill=\"#ffb74d\"/>");
+      out.push("<path d=\"M323 " + ly + " H" + (470 + i * 34) + "\" class=\"thin\"/>");
+    }
+    out.push("<rect x=\"470\" y=\"" + (y + 39) + "\" width=\"280\" height=\"72\" rx=\"10\" class=\"box green\"/>");
+    out.push("<text x=\"492\" y=\"" + (y + 70) + "\" class=\"t label\">模组 5V 输入</text>");
+    out.push("<text x=\"492\" y=\"" + (y + 94) + "\" class=\"t small muted\">每模组按 1 路估算</text>");
+    out.push("<rect x=\"680\" y=\"" + (y + 132) + "\" width=\"280\" height=\"72\" rx=\"10\" class=\"box purple\"/>");
+    out.push("<text x=\"702\" y=\"" + (y + 163) + "\" class=\"t label\">接收卡 5V 输入</text>");
+    out.push("<text x=\"702\" y=\"" + (y + 187) + "\" class=\"t small muted\">每接收卡按 1 路估算</text>");
+
+    out.push("<text x=\"55\" y=\"650\" class=\"t small muted\">5V 电源线安装需用 " + s.powerCableWorking + " 条，含 " + Math.round(s.reserveRatio * 100) + "% 备品建议采购 " + s.powerCablePurchase + " 条。严禁仅凭示意图确定交流配电与线径。</text>");
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function diagramSvg(s, type) {
+    if (type === "layout") return layoutSvg(s);
+    if (type === "power") return powerSvg(s);
+    return topologySvg(s);
+  }
+
+  function renderDiagram(s, type) {
     if (!s) return;
-    if (s.w) document.getElementById('width').value = s.w;
-    if (s.h) document.getElementById('height').value = s.h;
-    if (s.pitch !== undefined) document.getElementById('pitch').value = s.pitch;
-    if (s.cp) document.getElementById('customPitch').value = s.cp;
-    if (s.mw) document.getElementById('modW').value = s.mw;
-    if (s.mh) document.getElementById('modH').value = s.mh;
-    if (s.type) document.getElementById('screenType').value = s.type;
-    if (s.sender) document.getElementById('senderCard').value = s.sender;
-  } catch(e) {}
-}
+    el("diagramHost").innerHTML = diagramSvg(s, type);
+  }
 
-function resetAll() {
-  localStorage.removeItem('led_calc_settings');
-  document.getElementById('width').value = 5.12;
-  document.getElementById('height').value = 2.88;
-  document.getElementById('pitch').value = '2.5';
-  document.getElementById('customPitch').value = 2.5;
-  document.getElementById('modW').value = 320;
-  document.getElementById('modH').value = 160;
-  document.getElementById('screenType').value = 'indoor';
-  document.getElementById('senderCard').value = 'mctrl660';
-  calc();
-}
+  function collectInputs() {
+    var result = {};
+    inputIds.forEach(function (id) {
+      var node = el(id);
+      result[id] = node.type === "checkbox" ? node.checked : node.value;
+    });
+    return result;
+  }
 
-// 事件绑定
-['width','height','pitch','customPitch','modW','modH','screenType','senderCard'].forEach(id => {
-  document.getElementById(id).addEventListener('input', calc);
-  document.getElementById(id).addEventListener('change', calc);
-});
+  function saveSettings() {
+    try {
+      localStorage.setItem("led_engineering_calculator_v2", JSON.stringify(collectInputs()));
+    } catch (error) {
+      console.warn("无法保存本地设置", error);
+    }
+  }
 
-// 初始化
-loadSettings();
-calc();
+  function applyInputs(values) {
+    Object.keys(values || {}).forEach(function (id) {
+      var node = el(id);
+      if (!node) return;
+      if (node.type === "checkbox") node.checked = Boolean(values[id]);
+      else node.value = values[id];
+    });
+  }
+
+  function loadSettings() {
+    try {
+      var stored = JSON.parse(localStorage.getItem("led_engineering_calculator_v2"));
+      if (stored) applyInputs(stored);
+    } catch (error) {
+      console.warn("无法读取本地设置", error);
+    }
+  }
+
+  function downloadBlob(content, mime, filename) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function timestamp() {
+    var date = new Date();
+    function pad(value) { return String(value).padStart(2, "0"); }
+    return date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) + "-" + pad(date.getHours()) + pad(date.getMinutes());
+  }
+
+  function exportConfig() {
+    if (!currentState) return;
+    var data = {
+      app: "LED显示屏工程计算器",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      inputs: collectInputs(),
+      summary: {
+        actualSizeM: [currentState.realWmm / 1000, currentState.realHmm / 1000],
+        resolution: [currentState.resW, currentState.resH],
+        modules: currentState.moduleCount,
+        receiverCards: currentState.receiverCount,
+        sendingDevices: currentState.senderCount,
+        usedEthernetPorts: currentState.usedPorts,
+        powerSupplies: currentState.psuCount,
+        networkCablesPurchase: currentState.networkPurchase,
+        moduleCablesPurchase: currentState.moduleCablePurchase,
+        fiveVoltCablesPurchase: currentState.powerCablePurchase
+      },
+      bom: currentState.bom
+    };
+    downloadBlob("\ufeff" + JSON.stringify(data, null, 2), "application/json;charset=utf-8", safeName(currentState.projectName) + "-配置-" + timestamp() + ".json");
+  }
+
+  function importConfigFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var values = data.inputs || data;
+        applyInputs(values);
+        calculate();
+        alert("配置导入成功。");
+      } catch (error) {
+        alert("配置文件无法读取，请确认它是本工具导出的 JSON 文件。");
+      }
+      el("configFile").value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function csvCell(value) {
+    return "\"" + String(value).replace(/"/g, "\"\"") + "\"";
+  }
+
+  function exportBom() {
+    if (!currentState) return;
+    var rows = [["类别", "物料", "规格/备注", "安装需用", "建议采购", "单位", "计算依据"]];
+    currentState.bom.forEach(function (item) {
+      rows.push([item.category, item.item, item.spec, item.need, item.buy, item.unit, item.basis]);
+    });
+    var csv = "\ufeff" + rows.map(function (row) { return row.map(csvCell).join(","); }).join("\r\n");
+    downloadBlob(csv, "text/csv;charset=utf-8", safeName(currentState.projectName) + "-BOM-" + timestamp() + ".csv");
+  }
+
+  function exportCurrentSvg() {
+    if (!currentState) return;
+    var type = el("diagramType").value;
+    downloadBlob("\ufeff" + diagramSvg(currentState, type), "image/svg+xml;charset=utf-8", safeName(currentState.projectName) + "-" + type + ".svg");
+  }
+
+  function exportCurrentPng() {
+    if (!currentState) return;
+    var type = el("diagramType").value;
+    var source = diagramSvg(currentState, type);
+    var dimensions = source.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    var sourceWidth = dimensions ? parseFloat(dimensions[1]) : 1200;
+    var sourceHeight = dimensions ? parseFloat(dimensions[2]) : 760;
+    var blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var image = new Image();
+    image.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = sourceWidth * 2;
+      canvas.height = sourceHeight * 2;
+      var context = canvas.getContext("2d");
+      context.scale(2, 2);
+      context.drawImage(image, 0, 0, sourceWidth, sourceHeight);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (png) downloadBlob(png, "image/png", safeName(currentState.projectName) + "-" + type + ".png");
+      }, "image/png");
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert("PNG 生成失败，请改用 SVG 导出。");
+    };
+    image.src = url;
+  }
+
+  function reportTableRows(s) {
+    return s.bom.map(function (item) {
+      return "<tr><td>" + escapeHtml(item.category) + "</td><td>" + escapeHtml(item.item) + "</td><td>" + escapeHtml(item.spec) + "</td><td>" + item.need + "</td><td><strong>" + item.buy + "</strong></td><td>" + escapeHtml(item.unit) + "</td><td>" + escapeHtml(item.basis) + "</td></tr>";
+    }).join("");
+  }
+
+  function exportReport() {
+    if (!currentState) return;
+    var s = currentState;
+    var report = "<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + escapeHtml(s.projectName) + " - LED配置报告</title>" +
+      "<style>body{font-family:'Microsoft YaHei',sans-serif;margin:28px;color:#18242a}h1{color:#08765a}h2{margin-top:30px;color:#075e70;border-bottom:2px solid #d8e4e8;padding-bottom:8px}.meta{color:#647780}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.metric{padding:14px;border:1px solid #cbd9de;border-radius:8px}.metric strong{display:block;font-size:20px;color:#08765a;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd9de;padding:8px;text-align:left}th{background:#edf4f6}.diagram{margin:16px 0;border:1px solid #cbd9de}.diagram svg{display:block;width:100%;height:auto}.note{padding:12px;background:#fff8e7;border:1px solid #eed89d}.no-print{margin:20px 0}@media print{body{margin:8mm}.no-print{display:none}.diagram{break-inside:avoid}h2{break-after:avoid}}</style></head><body>" +
+      "<button class=\"no-print\" onclick=\"window.print()\">打印 / 保存 PDF</button><h1>" + escapeHtml(s.projectName) + "</h1><p class=\"meta\">LED 显示屏配置报告｜生成时间：" + escapeHtml(new Date().toLocaleString("zh-CN")) + "</p>" +
+      "<div class=\"grid\"><div class=\"metric\">实际尺寸<strong>" + (s.realWmm / 1000).toFixed(3) + "×" + (s.realHmm / 1000).toFixed(3) + " m</strong></div><div class=\"metric\">分辨率<strong>" + s.resW + "×" + s.resH + "</strong></div><div class=\"metric\">模组 / 接收卡<strong>" + s.moduleCount + " / " + s.receiverCount + "</strong></div><div class=\"metric\">发送设备 / 网口<strong>" + s.senderCount + " / " + s.usedPorts + "</strong></div><div class=\"metric\">5V 电源<strong>" + s.psuCount + " 台</strong></div><div class=\"metric\">网线采购<strong>" + s.networkPurchase + " 根</strong></div><div class=\"metric\">模组排线采购<strong>" + s.moduleCablePurchase + " 条</strong></div><div class=\"metric\">5V 线采购<strong>" + s.powerCablePurchase + " 条</strong></div></div>" +
+      "<h2>物料清单 BOM</h2><table><thead><tr><th>类别</th><th>物料</th><th>规格</th><th>需用</th><th>采购</th><th>单位</th><th>依据</th></tr></thead><tbody>" + reportTableRows(s) + "</tbody></table>" +
+      "<h2>控制系统与网线拓扑</h2><div class=\"diagram\">" + topologySvg(s) + "</div>" +
+      "<h2>模组与接收卡分区</h2><div class=\"diagram\">" + layoutSvg(s) + "</div>" +
+      "<h2>电源与 5V 线分配</h2><div class=\"diagram\">" + powerSvg(s) + "</div>" +
+      "<p class=\"note\"><strong>注意：</strong>本报告用于方案和物料预估。接收卡带载、网口像素、线径、交流配电、散热和结构必须结合实际产品规格及现场条件复核。</p></body></html>";
+    downloadBlob("\ufeff" + report, "text/html;charset=utf-8", safeName(s.projectName) + "-完整配置报告-" + timestamp() + ".html");
+  }
+
+  function applySenderProfile() {
+    var profile = senderProfiles[el("senderCard").value];
+    if (profile) {
+      el("senderCapacity").value = profile.capacity;
+      el("senderPorts").value = profile.ports;
+    }
+  }
+
+  function resetAll() {
+    localStorage.removeItem("led_engineering_calculator_v2");
+    applyInputs(defaults);
+    calculate();
+  }
+
+  inputIds.forEach(function (id) {
+    var node = el(id);
+    node.addEventListener(node.type === "text" ? "change" : "input", calculate);
+    if (node.tagName === "SELECT") node.addEventListener("change", calculate);
+  });
+
+  el("pitch").addEventListener("change", function () {
+    if (el("pitch").value) el("customPitch").value = el("pitch").value;
+    calculate();
+  });
+  el("senderCard").addEventListener("change", function () {
+    applySenderProfile();
+    calculate();
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var values = button.getAttribute("data-preset").split(",");
+      el("width").value = values[0];
+      el("height").value = values[1];
+      el("pitch").value = values[2];
+      el("customPitch").value = values[2];
+      el("modW").value = values[3];
+      el("modH").value = values[4];
+      calculate();
+    });
+  });
+
+  el("diagramType").addEventListener("change", function () { renderDiagram(currentState, el("diagramType").value); });
+  el("refreshDiagram").addEventListener("click", function () { renderDiagram(currentState, el("diagramType").value); });
+  el("exportSvg").addEventListener("click", exportCurrentSvg);
+  el("exportPng").addEventListener("click", exportCurrentPng);
+  el("exportConfig").addEventListener("click", exportConfig);
+  el("importConfig").addEventListener("click", function () { el("configFile").click(); });
+  el("configFile").addEventListener("change", function () {
+    if (el("configFile").files && el("configFile").files[0]) importConfigFile(el("configFile").files[0]);
+  });
+  el("exportBom").addEventListener("click", exportBom);
+  el("exportReport").addEventListener("click", exportReport);
+  el("printPage").addEventListener("click", function () { window.print(); });
+  el("resetAll").addEventListener("click", resetAll);
+
+  loadSettings();
+  calculate();
+})();
 </script>
 </body>
 </html>
